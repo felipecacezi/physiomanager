@@ -30,6 +30,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { patients, type Patient } from './data';
 import { Search } from 'lucide-react';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -106,8 +107,7 @@ export default function PatientsPage() {
   };
 
   return (
-    <main className="flex flex-1 flex-col">
-      <div className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+    <main className="flex flex-1 flex-col p-4 md:p-8">
         <Card className="flex flex-1 flex-col">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
@@ -131,7 +131,7 @@ export default function PatientsPage() {
             </div>
           </CardHeader>
           <CardContent className="flex-1 flex flex-col p-0">
-            <div className="flex-1 overflow-y-auto">
+            <ScrollArea className="flex-1">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -166,7 +166,7 @@ export default function PatientsPage() {
                   ))}
                 </TableBody>
               </Table>
-            </div>
+            </ScrollArea>
             {totalPages > 1 && (
               <div className="p-4 border-t">
                 <Pagination>
@@ -221,9 +221,6 @@ export default function PatientsPage() {
             )}
           </CardContent>
         </Card>
-      </div>
     </main>
   );
 }
-
-    
