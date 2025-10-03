@@ -108,9 +108,8 @@ export default function PatientsPage() {
         </Button>
       </div>
 
-      <Card className="flex flex-1 flex-col">
+      <Card className="flex flex-1 flex-col overflow-hidden">
         <CardContent className="flex-1 overflow-auto p-0">
-          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -137,7 +136,6 @@ export default function PatientsPage() {
                 ))}
               </TableBody>
             </Table>
-          </div>
         </CardContent>
         <CardFooter className="justify-center border-t pt-6">
             <Pagination>
