@@ -7,7 +7,6 @@ import {
   PanelLeft,
   Settings,
   Stethoscope,
-  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -27,11 +26,6 @@ const menuItems = [
     href: "/dashboard",
     label: "Dashboard",
     icon: LayoutDashboard,
-  },
-  {
-    href: "/dashboard/patients",
-    label: "Pacientes",
-    icon: Users,
   },
   {
     href: "/dashboard/schedule",
