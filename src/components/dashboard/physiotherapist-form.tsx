@@ -28,12 +28,24 @@ const formSchema = z.object({
   crefito: z.string().min(2, {
     message: 'O CREFITO é obrigatório.',
   }),
+  password: z.string().min(6, {
+    message: "A senha deve ter pelo menos 6 caracteres."
+  }).optional(),
+  confirmPassword: z.string().optional(),
   status: z.enum(['active', 'inactive'], {
     required_error: 'Selecione um status.',
   }),
+}).refine(data => {
+    if (data.password && data.password !== data.confirmPassword) {
+        return false;
+    }
+    return true;
+}, {
+    message: "As senhas não correspondem.",
+    path: ["confirmPassword"],
 });
 
-type PhysiotherapistFormValues = Omit<Physiotherapist, 'id'>;
+type PhysiotherapistFormValues = Omit<Physiotherapist, 'id'> & { password?: string };
 
 interface PhysiotherapistFormProps {
   onSubmit: (data: PhysiotherapistFormValues) => void;
@@ -65,12 +77,15 @@ export function PhysiotherapistForm({ onSubmit, physiotherapist }: Physiotherapi
         email: '',
         crefito: '',
         status: 'active',
+        password: '',
+        confirmPassword: ''
       });
     }
   }, [physiotherapist, form]);
 
   const handleSubmit = (values: z.infer<typeof formSchema>) => {
-    onSubmit(values);
+    const { confirmPassword, ...dataToSubmit } = values;
+    onSubmit(dataToSubmit);
     form.reset();
   };
 
@@ -118,13 +133,39 @@ export function PhysiotherapistForm({ onSubmit, physiotherapist }: Physiotherapi
         />
         <FormField
           control={form.control}
+          name="password"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Senha</FormLabel>
+              <FormControl>
+                <Input type="password" placeholder="Defina uma senha" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+         <FormField
+          control={form.control}
+          name="confirmPassword"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Confirme a Senha</FormLabel>
+              <FormControl>
+                <Input type="password" placeholder="Confirme a senha" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
           name="status"
           render={({ field }) => (
             <FormItem className="space-y-3">
               <FormLabel>Status</FormLabel>
               <FormControl>
                 <RadioGroup
-                  onValueChange={field.onChange}
+                  onValuecha=''nge={field.onChange}
                   defaultValue={field.value}
                   className="flex space-x-4"
                 >

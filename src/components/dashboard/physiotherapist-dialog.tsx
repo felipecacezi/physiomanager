@@ -11,15 +11,17 @@ import {
 import { PhysiotherapistForm } from './physiotherapist-form';
 import type { Physiotherapist } from '@/app/dashboard/physiotherapists/data';
 
+type PhysiotherapistFormData = Omit<Physiotherapist, 'id'> & { password?: string };
+
 interface PhysiotherapistDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   physiotherapist: Physiotherapist | null;
-  onSave: (data: Omit<Physiotherapist, 'id'>) => void;
+  onSave: (data: PhysiotherapistFormData) => void;
 }
 
 export function PhysiotherapistDialog({ isOpen, onOpenChange, physiotherapist, onSave }: PhysiotherapistDialogProps) {
-  const handleSubmit = (data: Omit<Physiotherapist, 'id'>) => {
+  const handleSubmit = (data: PhysiotherapistFormData) => {
     onSave(data);
     onOpenChange(false);
   };

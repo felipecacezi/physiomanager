@@ -44,6 +44,8 @@ import { PhysiotherapistDialog } from '@/components/dashboard/physiotherapist-di
 
 const ITEMS_PER_PAGE = 10;
 
+type PhysiotherapistFormData = Omit<Physiotherapist, 'id'> & { password?: string };
+
 export default function PhysiotherapistsPage() {
   const [physiotherapistList, setPhysiotherapistList] = React.useState<Physiotherapist[]>(physiotherapists);
   const [searchQuery, setSearchQuery] = React.useState('');
@@ -62,11 +64,13 @@ export default function PhysiotherapistsPage() {
     setIsModalOpen(true);
   };
   
-  const handleSavePhysiotherapist = (data: Omit<Physiotherapist, 'id'>) => {
+  const handleSavePhysiotherapist = (data: PhysiotherapistFormData) => {
+    const { password, ...physioData } = data;
+
     if (selectedPhysiotherapist) {
       // Edit existing physiotherapist
       const updatedList = physiotherapistList.map((p) =>
-        p.id === selectedPhysiotherapist.id ? { ...p, ...data } : p
+        p.id === selectedPhysiotherapist.id ? { ...p, ...physioData } : p
       );
       setPhysiotherapistList(updatedList);
        toast({
@@ -77,7 +81,7 @@ export default function PhysiotherapistsPage() {
       // Add new physiotherapist
       const newPhysiotherapist: Physiotherapist = {
         id: (physiotherapistList.length + 1).toString(),
-        ...data,
+        ...physioData,
       };
       setPhysiotherapistList([newPhysiotherapist, ...physiotherapistList]);
       toast({
@@ -85,6 +89,11 @@ export default function PhysiotherapistsPage() {
         description: `${data.name} foi adicionado à sua lista.`,
       })
     }
+    // Here you would handle the password, e.g., send it to your backend
+    if (password) {
+        console.log("Senha para o fisioterapeuta", data.name, ":", password)
+    }
+
     setIsModalOpen(false);
   };
 
