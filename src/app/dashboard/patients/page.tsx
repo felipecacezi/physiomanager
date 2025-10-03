@@ -107,8 +107,8 @@ export default function PatientsPage() {
   };
 
   return (
-    <main className="flex flex-1 flex-col p-4 md:p-8">
-        <Card className="flex flex-1 flex-col">
+    <main className="flex flex-1 flex-col p-4 md:p-8 h-screen">
+        <Card className="flex flex-1 flex-col h-screen">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle>Pacientes</CardTitle>
@@ -130,7 +130,7 @@ export default function PatientsPage() {
               />
             </div>
           </CardHeader>
-          <CardContent className="flex-1 flex flex-col p-0">
+          <CardContent className="flex-1 flex flex-col p-0 h-screen">
             <ScrollArea className="flex-1">
               <Table>
                 <TableHeader>
