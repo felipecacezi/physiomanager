@@ -66,7 +66,7 @@ export function PhysiotherapistForm({ onSubmit, physiotherapist }: Physiotherapi
       name: '',
       email: '',
       crefito: '',
-      commission: 50,
+      commission: 0,
       status: 'active',
       password: '',
       confirmPassword: '',
@@ -89,7 +89,7 @@ export function PhysiotherapistForm({ onSubmit, physiotherapist }: Physiotherapi
         name: '',
         email: '',
         crefito: '',
-        commission: 50,
+        commission: 0,
         status: 'active',
         password: '',
         confirmPassword: ''
@@ -104,26 +104,15 @@ export function PhysiotherapistForm({ onSubmit, physiotherapist }: Physiotherapi
   };
 
   const handleCrefitoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let value = e.target.value;
-    
-    // Remove all non-alphanumeric characters
-    value = value.replace(/[^a-zA-Z0-9]/g, '');
-
-    // Get numbers and letters
-    let numbers = value.match(/\d/g)?.join('') || '';
-    let letters = value.match(/[a-zA-Z]/g)?.join('') || '';
-
-    // Limit the length
-    numbers = numbers.slice(0, 5);
-    letters = letters.slice(0, 1).toUpperCase();
+    const value = e.target.value;
+    const numbers = value.replace(/[^0-9]/g, '').slice(0, 5);
+    const letters = value.replace(/[^a-zA-Z]/g, '').slice(0, 1).toUpperCase();
 
     let formattedValue = numbers;
     if (numbers.length === 5 && letters) {
       formattedValue += `-${letters}`;
-    } else if (value.length > 5 && value.includes('-')) {
-      formattedValue = `${numbers}-${letters}`;
     }
-
+    
     form.setValue('crefito', formattedValue);
   }
 
@@ -182,7 +171,7 @@ export function PhysiotherapistForm({ onSubmit, physiotherapist }: Physiotherapi
               <FormItem>
                 <FormLabel>Comissão (%)</FormLabel>
                 <FormControl>
-                  <Input type="number" min="0" max="100" placeholder="50" {...field} onChange={e => {
+                  <Input type="number" min="0" max="100" placeholder="0" {...field} onChange={e => {
                     const { value } = e.target;
                     if (/^\d*$/.test(value)) {
                       field.onChange(value);
