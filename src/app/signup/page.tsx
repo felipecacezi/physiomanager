@@ -26,6 +26,11 @@ const formSchema = z
     clinicName: z.string().min(2, {
       message: 'O nome da clínica deve ter pelo menos 2 caracteres.',
     }),
+    cnpj: z.string().min(14, {
+      message: 'O CNPJ deve ter 14 números.',
+    }).max(14, {
+        message: 'O CNPJ deve ter 14 números.'
+    }),
     email: z.string().email({
       message: 'Por favor, insira um email válido.',
     }),
@@ -45,6 +50,7 @@ export default function SignupPage() {
     defaultValues: {
       name: '',
       clinicName: '',
+      cnpj: '',
       email: '',
       password: '',
       confirmPassword: '',
@@ -90,6 +96,19 @@ export default function SignupPage() {
                     <FormLabel>Nome da Clínica</FormLabel>
                     <FormControl>
                       <Input placeholder="Nome da sua clínica" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="cnpj"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>CNPJ</FormLabel>
+                    <FormControl>
+                      <Input placeholder="00.000.000/0000-00" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
