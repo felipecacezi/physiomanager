@@ -28,6 +28,11 @@ const formSchema = z.object({
   crefito: z.string().min(2, {
     message: 'O CREFITO é obrigatório.',
   }),
+  commission: z.coerce.number().min(0, {
+    message: 'A comissão deve ser no mínimo 0%.',
+  }).max(100, {
+    message: 'A comissão deve ser no máximo 100%.',
+  }),
   password: z.string().min(6, {
     message: "A senha deve ter pelo menos 6 caracteres."
   }).optional().or(z.literal('')),
@@ -59,6 +64,7 @@ export function PhysiotherapistForm({ onSubmit, physiotherapist }: Physiotherapi
       name: '',
       email: '',
       crefito: '',
+      commission: 50,
       status: 'active',
       password: '',
       confirmPassword: '',
@@ -71,6 +77,7 @@ export function PhysiotherapistForm({ onSubmit, physiotherapist }: Physiotherapi
         name: physiotherapist.name,
         email: physiotherapist.email,
         crefito: physiotherapist.crefito,
+        commission: physiotherapist.commission,
         status: physiotherapist.status,
         password: '',
         confirmPassword: '',
@@ -80,6 +87,7 @@ export function PhysiotherapistForm({ onSubmit, physiotherapist }: Physiotherapi
         name: '',
         email: '',
         crefito: '',
+        commission: 50,
         status: 'active',
         password: '',
         confirmPassword: ''
@@ -122,19 +130,34 @@ export function PhysiotherapistForm({ onSubmit, physiotherapist }: Physiotherapi
             </FormItem>
           )}
         />
-        <FormField
-          control={form.control}
-          name="crefito"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>CREFITO</FormLabel>
-              <FormControl>
-                <Input placeholder="12345-F" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <div className="grid grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="crefito"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>CREFITO</FormLabel>
+                <FormControl>
+                  <Input placeholder="12345-F" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="commission"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Comissão (%)</FormLabel>
+                <FormControl>
+                  <Input type="number" min="0" max="100" placeholder="50" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
         <FormField
           control={form.control}
           name="password"

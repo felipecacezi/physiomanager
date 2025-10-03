@@ -212,6 +212,7 @@ export default function PhysiotherapistsPage() {
                       <TableHead>Nome</TableHead>
                       <TableHead>Email</TableHead>
                       <TableHead>CREFITO</TableHead>
+                      <TableHead>Comissão</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead className="text-right">Ações</TableHead>
                     </TableRow>
@@ -222,6 +223,7 @@ export default function PhysiotherapistsPage() {
                         <TableCell className="font-medium">{physio.name}</TableCell>
                         <TableCell>{physio.email}</TableCell>
                         <TableCell>{physio.crefito}</TableCell>
+                        <TableCell>{physio.commission}%</TableCell>
                         <TableCell>
                           <Badge
                             variant={
