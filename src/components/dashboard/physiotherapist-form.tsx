@@ -30,7 +30,7 @@ const formSchema = z.object({
   }),
   password: z.string().min(6, {
     message: "A senha deve ter pelo menos 6 caracteres."
-  }).optional(),
+  }).optional().or(z.literal('')),
   confirmPassword: z.string().optional(),
   status: z.enum(['active', 'inactive'], {
     required_error: 'Selecione um status.',
@@ -60,6 +60,8 @@ export function PhysiotherapistForm({ onSubmit, physiotherapist }: Physiotherapi
       email: '',
       crefito: '',
       status: 'active',
+      password: '',
+      confirmPassword: '',
     },
   });
 
@@ -70,6 +72,8 @@ export function PhysiotherapistForm({ onSubmit, physiotherapist }: Physiotherapi
         email: physiotherapist.email,
         crefito: physiotherapist.crefito,
         status: physiotherapist.status,
+        password: '',
+        confirmPassword: '',
       });
     } else {
       form.reset({
@@ -138,7 +142,7 @@ export function PhysiotherapistForm({ onSubmit, physiotherapist }: Physiotherapi
             <FormItem>
               <FormLabel>Senha</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="Defina uma senha" {...field} />
+                <Input type="password" placeholder={physiotherapist ? "Deixe em branco para não alterar" : "Defina uma senha"} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
