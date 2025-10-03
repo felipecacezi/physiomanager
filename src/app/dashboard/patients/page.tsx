@@ -26,6 +26,9 @@ import { patients as allPatients, type Patient } from './data';
 import {
   Card,
   CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
 } from '@/components/ui/card';
 
 const PATIENTS_PER_PAGE = 10;
@@ -107,66 +110,63 @@ export default function PatientsPage() {
         </Button>
       </div>
 
-      <div className="flex-1 flex flex-col">
-        <Card className="flex-1">
-          <CardContent className="p-0 h-full">
-            <div className="h-full overflow-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Nome</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Telefone</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Última Consulta</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {paginatedPatients.map((patient) => (
-                    <TableRow key={patient.id}>
-                      <TableCell className="font-medium">{patient.name}</TableCell>
-                      <TableCell>{patient.email}</TableCell>
-                      <TableCell>{patient.phone}</TableCell>
-                      <TableCell>
-                        <Badge variant={patient.status === 'active' ? 'default' : 'secondary'}>
-                          {patient.status === 'active' ? 'Ativo' : 'Inativo'}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>{patient.lastAppointment}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-      
-      <Pagination>
-        <PaginationContent>
-          <PaginationItem>
-            <PaginationPrevious
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                handlePageChange(currentPage - 1);
-              }}
-              className={currentPage === 1 ? 'pointer-events-none opacity-50' : ''}
-            />
-          </PaginationItem>
-          {renderPaginationLinks()}
-          <PaginationItem>
-            <PaginationNext
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                handlePageChange(currentPage + 1);
-              }}
-               className={currentPage === totalPages ? 'pointer-events-none opacity-50' : ''}
-            />
-          </PaginationItem>
-        </PaginationContent>
-      </Pagination>
+      <Card className="flex flex-1 flex-col overflow-hidden">
+        <CardContent className="flex-1 overflow-auto p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nome</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Telefone</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Última Consulta</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {paginatedPatients.map((patient) => (
+                <TableRow key={patient.id}>
+                  <TableCell className="font-medium">{patient.name}</TableCell>
+                  <TableCell>{patient.email}</TableCell>
+                  <TableCell>{patient.phone}</TableCell>
+                  <TableCell>
+                    <Badge variant={patient.status === 'active' ? 'default' : 'secondary'}>
+                      {patient.status === 'active' ? 'Ativo' : 'Inativo'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{patient.lastAppointment}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+        <CardFooter className="justify-center border-t pt-6">
+            <Pagination>
+                <PaginationContent>
+                <PaginationItem>
+                    <PaginationPrevious
+                    href="#"
+                    onClick={(e) => {
+                        e.preventDefault();
+                        handlePageChange(currentPage - 1);
+                    }}
+                    className={currentPage === 1 ? 'pointer-events-none opacity-50' : ''}
+                    />
+                </PaginationItem>
+                {renderPaginationLinks()}
+                <PaginationItem>
+                    <PaginationNext
+                    href="#"
+                    onClick={(e) => {
+                        e.preventDefault();
+                        handlePageChange(currentPage + 1);
+                    }}
+                    className={currentPage === totalPages ? 'pointer-events-none opacity-50' : ''}
+                    />
+                </PaginationItem>
+                </PaginationContent>
+            </Pagination>
+        </CardFooter>
+      </Card>
     </main>
   );
 }
