@@ -59,7 +59,6 @@ export function DashboardSidebar() {
           <Stethoscope className="size-6 text-primary" />
           <span className="text-lg font-semibold">PhysioManager</span>
         </div>
-        <SidebarTrigger />
       </SidebarHeader>
       <SidebarContent>
         <SidebarMenu>
