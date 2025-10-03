@@ -28,11 +28,13 @@ const formSchema = z.object({
   crefito: z.string().min(2, {
     message: 'O CREFITO é obrigatório.',
   }),
-  commission: z.coerce.number().min(0, {
+  commission: z.string().refine(val => /^\d+$/.test(val), {
+    message: "A comissão deve ser um número.",
+  }).pipe(z.coerce.number().min(0, {
     message: 'A comissão deve ser no mínimo 0%.',
   }).max(100, {
     message: 'A comissão não pode ser maior que 100%.',
-  }),
+  })),
   password: z.string().min(6, {
     message: "A senha deve ter pelo menos 6 caracteres."
   }).optional().or(z.literal('')),
@@ -50,7 +52,7 @@ const formSchema = z.object({
     path: ["confirmPassword"],
 });
 
-type PhysiotherapistFormValues = Omit<Physiotherapist, 'id'> & { password?: string };
+type PhysiotherapistFormValues = Omit<Physiotherapist, 'id' | 'commission'> & { commission: number; password?: string };
 
 interface PhysiotherapistFormProps {
   onSubmit: (data: PhysiotherapistFormValues) => void;
@@ -151,7 +153,12 @@ export function PhysiotherapistForm({ onSubmit, physiotherapist }: Physiotherapi
               <FormItem>
                 <FormLabel>Comissão (%)</FormLabel>
                 <FormControl>
-                  <Input type="number" min="0" max="100" placeholder="50" {...field} />
+                  <Input type="number" min="0" max="100" placeholder="50" {...field} onChange={e => {
+                    const { value } = e.target;
+                    if (/^\d*$/.test(value)) {
+                      field.onChange(value);
+                    }
+                  }}/>
                 </FormControl>
                 <FormMessage />
               </FormItem>
