@@ -31,7 +31,7 @@ const formSchema = z.object({
   commission: z.coerce.number().min(0, {
     message: 'A comissão deve ser no mínimo 0%.',
   }).max(100, {
-    message: 'A comissão deve ser no máximo 100%.',
+    message: 'A comissão não pode ser maior que 100%.',
   }),
   password: z.string().min(6, {
     message: "A senha deve ter pelo menos 6 caracteres."
