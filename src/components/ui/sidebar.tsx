@@ -541,12 +541,12 @@ const SidebarMenuButton = React.forwardRef<
     const { isMobile, state } = useSidebar()
 
     const buttonContent = (
-      <>
+      <div className="flex items-center gap-2">
         {icon && <div className="flex-shrink-0">{icon}</div>}
         <div className={cn("flex-grow truncate", state === "collapsed" && "hidden")}>
           {children}
         </div>
-      </>
+      </div>
     );
 
     const button = (
