@@ -37,20 +37,73 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { patients, type Patient } from './data';
-import { MoreHorizontal, Pencil, Search, Trash2 } from 'lucide-react';
+import { MoreHorizontal, Pencil, Search, Trash2, PlusCircle } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { PatientDialog } from '@/components/dashboard/patient-dialog';
+import { useToast } from "@/hooks/use-toast"
 
 const ITEMS_PER_PAGE = 10;
 
 export default function PatientsPage() {
+  const [patientList, setPatientList] = React.useState<Patient[]>(patients);
   const [searchQuery, setSearchQuery] = React.useState('');
   const [currentPage, setCurrentPage] = React.useState(1);
+  const [isModalOpen, setIsModalOpen] = React.useState(false);
+  const [selectedPatient, setSelectedPatient] = React.useState<Patient | null>(null);
+  const { toast } = useToast();
+
+  const handleOpenModalForCreate = () => {
+    setSelectedPatient(null);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenModalForEdit = (patient: Patient) => {
+    setSelectedPatient(patient);
+    setIsModalOpen(true);
+  };
+  
+  const handleSavePatient = (data: Omit<Patient, 'id' | 'lastAppointment'>) => {
+    if (selectedPatient) {
+      // Edit existing patient
+      const updatedList = patientList.map((p) =>
+        p.id === selectedPatient.id ? { ...p, ...data } : p
+      );
+      setPatientList(updatedList);
+       toast({
+        title: "Paciente Atualizado",
+        description: `Os dados de ${data.name} foram atualizados.`,
+      })
+    } else {
+      // Add new patient
+      const newPatient: Patient = {
+        id: (patientList.length + 1).toString(),
+        ...data,
+        lastAppointment: new Date().toLocaleDateString('pt-BR'),
+      };
+      setPatientList([newPatient, ...patientList]);
+      toast({
+        title: "Paciente Adicionado",
+        description: `${data.name} foi adicionado à sua lista de pacientes.`,
+      })
+    }
+    setIsModalOpen(false);
+  };
+
+  const handleDeletePatient = (patientId: string) => {
+    setPatientList(patientList.filter(p => p.id !== patientId));
+    toast({
+        variant: "destructive",
+        title: "Paciente Excluído",
+        description: "O paciente foi removido da sua lista.",
+    });
+  };
+
 
   const filteredPatients = React.useMemo(() => {
-    return patients.filter((patient) =>
+    return patientList.filter((patient) =>
       patient.name.toLowerCase().includes(searchQuery.toLowerCase())
     );
-  }, [searchQuery]);
+  }, [patientList, searchQuery]);
 
   const totalPages = Math.ceil(filteredPatients.length / ITEMS_PER_PAGE);
 
@@ -90,7 +143,6 @@ export default function PatientsPage() {
       items.push(totalPages);
     }
 
-    // Remove duplicates and ensure ellipsis logic is correct
     const uniqueItems: (number | 'ellipsis')[] = [];
     let lastItem: (number | 'ellipsis') | null = null;
     for (const item of items) {
@@ -101,167 +153,175 @@ export default function PatientsPage() {
         item - lastItem < 2 &&
         item !== lastItem + 1
       ) {
-        // fill in missing numbers
-         for(let i = lastItem + 1; i < item; i++) {
+        for(let i = lastItem + 1; i < item; i++) {
             if(!uniqueItems.includes(i)) uniqueItems.push(i);
-         }
+        }
       }
        if(!uniqueItems.includes(item)) uniqueItems.push(item);
        lastItem = item;
     }
 
-
     return uniqueItems;
   };
 
   return (
-    <main className="flex flex-1 flex-col p-4 md:p-8">
-      <div className="flex-1 flex flex-col">
-        <Card className="flex flex-1 flex-col">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle>Pacientes</CardTitle>
-              <CardDescription>
-                Gerencie os pacientes da sua clínica.
-              </CardDescription>
-            </div>
-            <div className="relative">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder="Buscar paciente por nome..."
-                className="pl-8 sm:w-[300px]"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setCurrentPage(1); // Reset to first page on search
-                }}
-              />
-            </div>
-          </CardHeader>
-          <CardContent className="flex flex-1 flex-col p-0">
-            <ScrollArea className="flex-1">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Nome</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Telefone</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Última Consulta</TableHead>
-                    <TableHead className="text-right">Ações</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {paginatedPatients.map((patient: Patient) => (
-                    <TableRow key={patient.id}>
-                      <TableCell className="font-medium">{patient.name}</TableCell>
-                      <TableCell>{patient.email}</TableCell>
-                      <TableCell>{patient.phone}</TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            patient.status === 'active'
-                              ? 'default'
-                              : 'destructive'
-                          }
-                        >
-                          {patient.status === 'active' ? 'Ativo' : 'Inativo'}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        {patient.lastAppointment}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0">
-                              <span className="sr-only">Abrir menu</span>
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuLabel>Ações</DropdownMenuLabel>
-                            <DropdownMenuItem
-                              onClick={() =>
-                                console.log('Edit patient', patient.id)
-                              }
-                            >
-                              <Pencil className="mr-2 h-4 w-4" />
-                              Editar
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              className="text-destructive focus:text-destructive"
-                              onClick={() =>
-                                console.log('Delete patient', patient.id)
-                              }
-                            >
-                              <Trash2 className="mr-2 h-4 w-4" />
-                              Excluir
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </ScrollArea>
-            {totalPages > 1 && (
-              <div className="p-4 border-t">
-                <Pagination>
-                  <PaginationContent>
-                    <PaginationItem>
-                      <PaginationPrevious
-                        href="#"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handlePageChange(Math.max(1, currentPage - 1));
-                        }}
-                        aria-disabled={currentPage === 1}
-                        className={currentPage === 1 ? 'pointer-events-none opacity-50' : ''}
-                      />
-                    </PaginationItem>
-
-                    {getPaginationItems().map((item, index) => (
-                      <PaginationItem key={index}>
-                        {item === 'ellipsis' ? (
-                          <PaginationEllipsis />
-                        ) : (
-                          <PaginationLink
-                            href="#"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              handlePageChange(item);
-                            }}
-                            isActive={currentPage === item}
-                          >
-                            {item}
-                          </PaginationLink>
-                        )}
-                      </PaginationItem>
-                    ))}
-
-                    <PaginationItem>
-                      <PaginationNext
-                        href="#"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handlePageChange(
-                            Math.min(totalPages, currentPage + 1)
-                          );
-                        }}
-                         aria-disabled={currentPage === totalPages}
-                        className={currentPage === totalPages ? 'pointer-events-none opacity-50' : ''}
-                      />
-                    </PaginationItem>
-                  </PaginationContent>
-                </Pagination>
+    <>
+      <main className="flex flex-1 flex-col p-4 md:p-8">
+        <div className="flex-1 flex flex-col">
+          <Card className="flex flex-1 flex-col">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle>Pacientes</CardTitle>
+                <CardDescription>
+                  Gerencie os pacientes da sua clínica.
+                </CardDescription>
               </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-    </main>
+              <div className='flex items-center gap-2'>
+                 <div className="relative">
+                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Input
+                        type="search"
+                        placeholder="Buscar paciente por nome..."
+                        className="pl-8 sm:w-[300px]"
+                        value={searchQuery}
+                        onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        setCurrentPage(1);
+                        }}
+                    />
+                </div>
+                <Button onClick={handleOpenModalForCreate}>
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  Adicionar Paciente
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="flex flex-1 flex-col p-0">
+              <ScrollArea className="flex-1">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Nome</TableHead>
+                      <TableHead>Email</TableHead>
+                      <TableHead>Telefone</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Última Consulta</TableHead>
+                      <TableHead className="text-right">Ações</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {paginatedPatients.map((patient: Patient) => (
+                      <TableRow key={patient.id}>
+                        <TableCell className="font-medium">{patient.name}</TableCell>
+                        <TableCell>{patient.email}</TableCell>
+                        <TableCell>{patient.phone}</TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={
+                              patient.status === 'active'
+                                ? 'default'
+                                : 'destructive'
+                            }
+                          >
+                            {patient.status === 'active' ? 'Ativo' : 'Inativo'}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          {patient.lastAppointment}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" className="h-8 w-8 p-0">
+                                <span className="sr-only">Abrir menu</span>
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuLabel>Ações</DropdownMenuLabel>
+                              <DropdownMenuItem
+                                onClick={() => handleOpenModalForEdit(patient)}
+                              >
+                                <Pencil className="mr-2 h-4 w-4" />
+                                Editar
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                className="text-destructive focus:text-destructive"
+                                onClick={() => handleDeletePatient(patient.id)}
+                              >
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Excluir
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </ScrollArea>
+              {totalPages > 1 && (
+                <div className="p-4 border-t">
+                  <Pagination>
+                    <PaginationContent>
+                      <PaginationItem>
+                        <PaginationPrevious
+                          href="#"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handlePageChange(Math.max(1, currentPage - 1));
+                          }}
+                          aria-disabled={currentPage === 1}
+                          className={currentPage === 1 ? 'pointer-events-none opacity-50' : ''}
+                        />
+                      </PaginationItem>
+
+                      {getPaginationItems().map((item, index) => (
+                        <PaginationItem key={index}>
+                          {item === 'ellipsis' ? (
+                            <PaginationEllipsis />
+                          ) : (
+                            <PaginationLink
+                              href="#"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                handlePageChange(item as number);
+                              }}
+                              isActive={currentPage === item}
+                            >
+                              {item}
+                            </PaginationLink>
+                          )}
+                        </PaginationItem>
+                      ))}
+
+                      <PaginationItem>
+                        <PaginationNext
+                          href="#"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handlePageChange(
+                              Math.min(totalPages, currentPage + 1)
+                            );
+                          }}
+                          aria-disabled={currentPage === totalPages}
+                          className={currentPage === totalPages ? 'pointer-events-none opacity-50' : ''}
+                        />
+                      </PaginationItem>
+                    </PaginationContent>
+                  </Pagination>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </main>
+      <PatientDialog 
+        isOpen={isModalOpen}
+        onOpenChange={setIsModalOpen}
+        patient={selectedPatient}
+        onSave={handleSavePatient}
+      />
+    </>
   );
 }
