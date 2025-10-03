@@ -27,6 +27,9 @@ import {
   Card,
   CardContent,
   CardFooter,
+  CardHeader,
+  CardTitle,
+  CardDescription
 } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -110,63 +113,63 @@ export default function PatientsPage() {
       </div>
 
       <Card className="flex flex-1 flex-col">
-        <CardContent className="flex-1 p-0">
-          <ScrollArea className="h-full w-full">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nome</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Telefone</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Última Consulta</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {paginatedPatients.map((patient) => (
-                  <TableRow key={patient.id}>
-                    <TableCell className="font-medium">{patient.name}</TableCell>
-                    <TableCell>{patient.email}</TableCell>
-                    <TableCell>{patient.phone}</TableCell>
-                    <TableCell>
-                      <Badge variant={patient.status === 'active' ? 'default' : 'secondary'}>
-                        {patient.status === 'active' ? 'Ativo' : 'Inativo'}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{patient.lastAppointment}</TableCell>
+          <CardContent className="flex-1 p-0">
+            <div className="h-full overflow-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Nome</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Telefone</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Última Consulta</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </ScrollArea>
-        </CardContent>
-        <CardFooter className="justify-center border-t pt-6">
-            <Pagination>
-                <PaginationContent>
-                <PaginationItem>
-                    <PaginationPrevious
-                    href="#"
-                    onClick={(e) => {
-                        e.preventDefault();
-                        handlePageChange(currentPage - 1);
-                    }}
-                    className={currentPage === 1 ? 'pointer-events-none opacity-50' : ''}
-                    />
-                </PaginationItem>
-                {renderPaginationLinks()}
-                <PaginationItem>
-                    <PaginationNext
-                    href="#"
-                    onClick={(e) => {
-                        e.preventDefault();
-                        handlePageChange(currentPage + 1);
-                    }}
-                    className={currentPage === totalPages ? 'pointer-events-none opacity-50' : ''}
-                    />
-                </PaginationItem>
-                </PaginationContent>
-            </Pagination>
-        </CardFooter>
+                </TableHeader>
+                <TableBody>
+                  {paginatedPatients.map((patient) => (
+                    <TableRow key={patient.id}>
+                      <TableCell className="font-medium">{patient.name}</TableCell>
+                      <TableCell>{patient.email}</TableCell>
+                      <TableCell>{patient.phone}</TableCell>
+                      <TableCell>
+                        <Badge variant={patient.status === 'active' ? 'default' : 'secondary'}>
+                          {patient.status === 'active' ? 'Ativo' : 'Inativo'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>{patient.lastAppointment}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+          <CardFooter className="justify-center border-t pt-6">
+              <Pagination>
+                  <PaginationContent>
+                  <PaginationItem>
+                      <PaginationPrevious
+                      href="#"
+                      onClick={(e) => {
+                          e.preventDefault();
+                          handlePageChange(currentPage - 1);
+                      }}
+                      className={currentPage === 1 ? 'pointer-events-none opacity-50' : ''}
+                      />
+                  </PaginationItem>
+                  {renderPaginationLinks()}
+                  <PaginationItem>
+                      <PaginationNext
+                      href="#"
+                      onClick={(e) => {
+                          e.preventDefault();
+                          handlePageChange(currentPage + 1);
+                      }}
+                      className={currentPage === totalPages ? 'pointer-events-none opacity-50' : ''}
+                      />
+                  </PaginationItem>
+                  </PaginationContent>
+              </Pagination>
+          </CardFooter>
       </Card>
     </main>
   );
