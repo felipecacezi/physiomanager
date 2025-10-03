@@ -18,6 +18,7 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
 
@@ -55,11 +56,14 @@ export function DashboardSidebar() {
 
   return (
     <Sidebar>
-      <SidebarHeader>
-        <Stethoscope className="size-6 text-primary flex-shrink-0" />
-        <span className={`text-lg font-semibold overflow-hidden transition-all duration-300 ${state === 'collapsed' ? 'w-0' : 'w-auto'}`}>
-          PhysioManager
-        </span>
+      <SidebarHeader className="flex justify-between">
+        <div className="flex items-center gap-2">
+            <Stethoscope className="size-6 text-primary flex-shrink-0" />
+            <span className={`text-lg font-semibold overflow-hidden transition-all duration-300 ${state === 'collapsed' ? 'w-0' : 'w-auto'}`}>
+              PhysioManager
+            </span>
+        </div>
+        <SidebarTrigger className="hidden md:flex" />
       </SidebarHeader>
       <SidebarContent>
         <SidebarMenu>
