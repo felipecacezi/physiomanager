@@ -231,12 +231,6 @@ const Sidebar = React.forwardRef<
           data-sidebar="sidebar"
           className="flex h-full w-full flex-col bg-sidebar"
         >
-            <div className="flex items-center justify-between p-2">
-                <div className={cn("flex items-center gap-2", state === "collapsed" && "hidden")}>
-                    {/* Aqui você pode colocar o logo ou título quando expandido */}
-                </div>
-                <SidebarTrigger />
-            </div>
             {children}
         </div>
       </div>
@@ -345,7 +339,7 @@ const SidebarHeader = React.forwardRef<
     <div
       ref={ref}
       data-sidebar="header"
-      className={cn("flex flex-col gap-2 p-2", state === "collapsed" ? "items-center" : "", className)}
+      className={cn("flex items-center gap-2 p-3 h-14", state === "collapsed" ? "justify-center" : "", className)}
       {...props}
     />
   )

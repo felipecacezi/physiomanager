@@ -18,7 +18,7 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
 const menuItems = [
@@ -51,13 +51,16 @@ const menuItems = [
 
 export function DashboardSidebar() {
   const pathname = usePathname();
+  const { state } = useSidebar();
 
   return (
     <Sidebar>
       <SidebarHeader>
         <div className="flex items-center gap-2">
-          <Stethoscope className="size-6 text-primary" />
-          <span className="text-lg font-semibold">PhysioManager</span>
+          <Stethoscope className="size-6 text-primary flex-shrink-0" />
+          <span className={`text-lg font-semibold overflow-hidden transition-all duration-300 ${state === 'collapsed' ? 'w-0' : 'w-auto'}`}>
+            PhysioManager
+          </span>
         </div>
       </SidebarHeader>
       <SidebarContent>
