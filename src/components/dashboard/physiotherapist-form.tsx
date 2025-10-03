@@ -103,6 +103,48 @@ export function PhysiotherapistForm({ onSubmit, physiotherapist }: Physiotherapi
     form.reset();
   };
 
+  const handleCrefitoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let value = e.target.value.toUpperCase();
+    
+    // Remove all non-alphanumeric characters except hyphen
+    value = value.replace(/[^A-Z0-9-]/g, '');
+
+    // Allow only one hyphen and ensure it's in the correct position
+    const parts = value.split('-');
+    if (parts.length > 2) {
+      value = `${parts[0]}-${parts.slice(1).join('')}`;
+    }
+
+    let digits = parts[0] ? parts[0].replace(/[^0-9]/g, '') : '';
+    let letter = parts[1] ? parts[1].replace(/[^A-Z]/g, '') : '';
+
+    digits = digits.slice(0, 5);
+    letter = letter.slice(0, 1);
+    
+    if (value.includes('-')) {
+        if (digits.length === 5 && letter.length > 0) {
+            e.target.value = `${digits}-${letter}`;
+        } else if (digits.length > 0) {
+            e.target.value = `${digits}${letter ? '-' + letter : '-'}`;
+        } else {
+            e.target.value = '';
+        }
+    } else if (digits.length > 0) {
+        e.target.value = digits;
+    } else {
+       e.target.value = '';
+    }
+
+    // Automatically add hyphen after 5 digits if user continues typing
+    if (value.length === 5 && !value.includes('-') && /^\d{5}$/.test(value)) {
+        e.target.value = value + '-';
+    } else if (value.length > 5 && !value.includes('-')) {
+         e.target.value = value.slice(0,5) + '-' + value.slice(5,6).replace(/[^A-Z]/g, '');
+    }
+
+    form.setValue('crefito', e.target.value);
+  }
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
@@ -140,7 +182,12 @@ export function PhysiotherapistForm({ onSubmit, physiotherapist }: Physiotherapi
               <FormItem>
                 <FormLabel>CREFITO</FormLabel>
                 <FormControl>
-                  <Input placeholder="12345-F" {...field} />
+                  <Input 
+                    placeholder="12345-F" 
+                    {...field}
+                    onChange={handleCrefitoChange}
+                    maxLength={7}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
