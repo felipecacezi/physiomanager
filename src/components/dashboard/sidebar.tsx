@@ -1,8 +1,10 @@
+
 "use client";
 
 import {
   Calendar,
   CircleDollarSign,
+  HeartPulse,
   LayoutDashboard,
   PanelLeft,
   Settings,
@@ -37,6 +39,11 @@ const menuItems = [
     href: "/dashboard/patients",
     label: "Pacientes",
     icon: Users,
+  },
+  {
+    href: "/dashboard/physiotherapists",
+    label: "Fisioterapeutas",
+    icon: HeartPulse,
   },
   {
     href: "/dashboard/financial",

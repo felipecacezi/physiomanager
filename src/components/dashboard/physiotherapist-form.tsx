@@ -1,0 +1,155 @@
+
+'use client';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import * as z from 'zod';
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import type { Physiotherapist } from '@/app/dashboard/physiotherapists/data';
+import { useEffect } from 'react';
+
+const formSchema = z.object({
+  name: z.string().min(2, {
+    message: 'O nome deve ter pelo menos 2 caracteres.',
+  }),
+  email: z.string().email({
+    message: 'Por favor, insira um email válido.',
+  }),
+  crefito: z.string().min(2, {
+    message: 'O CREFITO é obrigatório.',
+  }),
+  status: z.enum(['active', 'inactive'], {
+    required_error: 'Selecione um status.',
+  }),
+});
+
+type PhysiotherapistFormValues = Omit<Physiotherapist, 'id'>;
+
+interface PhysiotherapistFormProps {
+  onSubmit: (data: PhysiotherapistFormValues) => void;
+  physiotherapist: Physiotherapist | null;
+}
+
+export function PhysiotherapistForm({ onSubmit, physiotherapist }: PhysiotherapistFormProps) {
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: '',
+      email: '',
+      crefito: '',
+      status: 'active',
+    },
+  });
+
+  useEffect(() => {
+    if (physiotherapist) {
+      form.reset({
+        name: physiotherapist.name,
+        email: physiotherapist.email,
+        crefito: physiotherapist.crefito,
+        status: physiotherapist.status,
+      });
+    } else {
+      form.reset({
+        name: '',
+        email: '',
+        crefito: '',
+        status: 'active',
+      });
+    }
+  }, [physiotherapist, form]);
+
+  const handleSubmit = (values: z.infer<typeof formSchema>) => {
+    onSubmit(values);
+    form.reset();
+  };
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Nome</FormLabel>
+              <FormControl>
+                <Input placeholder="Nome do fisioterapeuta" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="email"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Email</FormLabel>
+              <FormControl>
+                <Input placeholder="email@exemplo.com" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="crefito"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>CREFITO</FormLabel>
+              <FormControl>
+                <Input placeholder="12345-F" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="status"
+          render={({ field }) => (
+            <FormItem className="space-y-3">
+              <FormLabel>Status</FormLabel>
+              <FormControl>
+                <RadioGroup
+                  onValueChange={field.onChange}
+                  defaultValue={field.value}
+                  className="flex space-x-4"
+                >
+                  <FormItem className="flex items-center space-x-2">
+                    <FormControl>
+                      <RadioGroupItem value="active" />
+                    </FormControl>
+                    <FormLabel className="font-normal">Ativo</FormLabel>
+                  </FormItem>
+                  <FormItem className="flex items-center space-x-2">
+                    <FormControl>
+                      <RadioGroupItem value="inactive" />
+                    </FormControl>
+                    <FormLabel className="font-normal">Inativo</FormLabel>
+                  </FormItem>
+                </RadioGroup>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <div className="flex justify-end pt-4">
+          <Button type="submit">Salvar Alterações</Button>
+        </div>
+      </form>
+    </Form>
+  );
+}
