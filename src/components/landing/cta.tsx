@@ -15,7 +15,7 @@ const Cta = () => {
         </div>
         <div className="mx-auto w-full max-w-sm space-y-2">
           <Button asChild size="lg" className="w-full">
-            <Link href="#">
+            <Link href="/signup">
               Experimente o PhysioManager Gratuitamente
             </Link>
           </Button>

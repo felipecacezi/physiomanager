@@ -19,8 +19,12 @@ const Header = () => {
           </nav>
         </div>
         <div className="flex flex-1 items-center justify-end space-x-2">
-          <Button variant="outline" className="hidden md:inline-flex">Entrar</Button>
-          <Button variant="default" className="hidden md:inline-flex">Comece Agora</Button>
+          <Button asChild variant="outline" className="hidden md:inline-flex">
+            <Link href="/login">Entrar</Link>
+          </Button>
+          <Button asChild variant="default" className="hidden md:inline-flex">
+            <Link href="/signup">Comece Agora</Link>
+          </Button>
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden">
@@ -40,8 +44,12 @@ const Header = () => {
                   <Link href="#cta" className="transition-colors hover:text-foreground/80 text-foreground/60">Começar</Link>
                 </nav>
                 <div className="mt-auto flex flex-col space-y-2">
-                  <Button variant="outline">Entrar</Button>
-                  <Button>Comece Agora</Button>
+                  <Button asChild variant="outline">
+                    <Link href="/login">Entrar</Link>
+                  </Button>
+                  <Button asChild>
+                    <Link href="/signup">Comece Agora</Link>
+                  </Button>
                 </div>
               </div>
             </SheetContent>
