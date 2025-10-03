@@ -26,10 +26,18 @@ import {
   PaginationEllipsis,
   PaginationNext,
 } from '@/components/ui/pagination';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { patients, type Patient } from './data';
-import { Search } from 'lucide-react';
+import { MoreHorizontal, Pencil, Search, Trash2 } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 const ITEMS_PER_PAGE = 10;
@@ -107,8 +115,9 @@ export default function PatientsPage() {
   };
 
   return (
-    <main className="flex flex-1 flex-col p-4 md:p-8 h-screen">
-        <Card className="flex flex-1 flex-col h-screen">
+    <main className="flex flex-1 flex-col p-4 md:p-8">
+      <div className="flex-1 flex flex-col">
+        <Card className="flex flex-1 flex-col">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle>Pacientes</CardTitle>
@@ -130,7 +139,7 @@ export default function PatientsPage() {
               />
             </div>
           </CardHeader>
-          <CardContent className="flex-1 flex flex-col p-0 h-screen">
+          <CardContent className="flex flex-1 flex-col p-0">
             <ScrollArea className="flex-1">
               <Table>
                 <TableHeader>
@@ -139,7 +148,8 @@ export default function PatientsPage() {
                     <TableHead>Email</TableHead>
                     <TableHead>Telefone</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Última Consulta</TableHead>
+                    <TableHead>Última Consulta</TableHead>
+                    <TableHead className="text-right">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -159,8 +169,38 @@ export default function PatientsPage() {
                           {patient.status === 'active' ? 'Ativo' : 'Inativo'}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell>
                         {patient.lastAppointment}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" className="h-8 w-8 p-0">
+                              <span className="sr-only">Abrir menu</span>
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Ações</DropdownMenuLabel>
+                            <DropdownMenuItem
+                              onClick={() =>
+                                console.log('Edit patient', patient.id)
+                              }
+                            >
+                              <Pencil className="mr-2 h-4 w-4" />
+                              Editar
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              className="text-destructive focus:text-destructive"
+                              onClick={() =>
+                                console.log('Delete patient', patient.id)
+                              }
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              Excluir
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -221,6 +261,7 @@ export default function PatientsPage() {
             )}
           </CardContent>
         </Card>
+      </div>
     </main>
   );
 }
