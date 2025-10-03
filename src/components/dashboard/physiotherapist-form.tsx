@@ -165,7 +165,7 @@ export function PhysiotherapistForm({ onSubmit, physiotherapist }: Physiotherapi
               <FormLabel>Status</FormLabel>
               <FormControl>
                 <RadioGroup
-                  onValuecha=''nge={field.onChange}
+                  onValueChange={field.onChange}
                   defaultValue={field.value}
                   className="flex space-x-4"
                 >
