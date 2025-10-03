@@ -28,6 +28,7 @@ import {
   CardContent,
   CardFooter,
 } from '@/components/ui/card';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const PATIENTS_PER_PAGE = 10;
 
@@ -108,8 +109,9 @@ export default function PatientsPage() {
         </Button>
       </div>
 
-      <Card className="flex flex-1 flex-col overflow-hidden">
-        <CardContent className="flex-1 overflow-auto p-0">
+      <Card className="flex flex-1 flex-col">
+        <CardContent className="flex-1 p-0">
+          <ScrollArea className="h-full w-full">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -136,6 +138,7 @@ export default function PatientsPage() {
                 ))}
               </TableBody>
             </Table>
+          </ScrollArea>
         </CardContent>
         <CardFooter className="justify-center border-t pt-6">
             <Pagination>
