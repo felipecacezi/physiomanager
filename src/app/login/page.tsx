@@ -19,8 +19,8 @@ import Link from 'next/link';
 import { Stethoscope } from 'lucide-react';
 
 const formSchema = z.object({
-  cnpj: z.string().length(14, {
-    message: 'O CNPJ deve ter 14 dígitos.',
+  email: z.string().email({
+    message: 'Por favor, insira um email válido.',
   }),
   password: z.string().min(1, {
     message: 'A senha é obrigatória.',
@@ -31,7 +31,7 @@ export default function LoginPage() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      cnpj: '',
+      email: '',
       password: '',
     },
   });
@@ -56,12 +56,12 @@ export default function LoginPage() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
                 control={form.control}
-                name="cnpj"
+                name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>CNPJ</FormLabel>
+                    <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input placeholder="Apenas números" {...field} />
+                      <Input placeholder="seu@email.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

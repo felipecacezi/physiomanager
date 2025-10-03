@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -25,8 +26,8 @@ const formSchema = z
     clinicName: z.string().min(2, {
       message: 'O nome da clínica deve ter pelo menos 2 caracteres.',
     }),
-    cnpj: z.string().length(14, {
-      message: 'O CNPJ deve ter 14 dígitos.',
+    email: z.string().email({
+      message: 'Por favor, insira um email válido.',
     }),
     password: z.string().min(6, {
       message: 'A senha deve ter pelo menos 6 caracteres.',
@@ -44,7 +45,7 @@ export default function SignupPage() {
     defaultValues: {
       name: '',
       clinicName: '',
-      cnpj: '',
+      email: '',
       password: '',
       confirmPassword: '',
     },
@@ -94,14 +95,14 @@ export default function SignupPage() {
                   </FormItem>
                 )}
               />
-               <FormField
+              <FormField
                 control={form.control}
-                name="cnpj"
+                name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>CNPJ</FormLabel>
+                    <FormLabel>Email de Acesso</FormLabel>
                     <FormControl>
-                      <Input placeholder="Apenas números" {...field} />
+                      <Input placeholder="seu@email.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
