@@ -16,7 +16,6 @@ import {
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from "@/hooks/use-toast";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const profileFormSchema = z.object({
   clinicName: z.string().min(2, {
@@ -79,153 +78,132 @@ export default function SettingsPage() {
              <div className="flex items-center justify-between mb-4">
                 <div>
                     <h1 className="text-2xl font-bold">Configurações</h1>
-                    <p className="text-muted-foreground">Gerencie as informações da sua clínica e preferências do sistema.</p>
+                    <p className="text-muted-foreground">Gerencie as informações da sua clínica.</p>
                 </div>
             </div>
-            <Tabs defaultValue="profile">
-                <TabsList className="grid w-full max-w-md grid-cols-2">
-                    <TabsTrigger value="profile">Perfil da Clínica</TabsTrigger>
-                    <TabsTrigger value="appearance">Aparência</TabsTrigger>
-                </TabsList>
-                <TabsContent value="profile">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Perfil da Clínica</CardTitle>
-                            <CardDescription>
-                                Essas informações serão usadas para identificar sua clínica em relatórios e documentos.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <Form {...form}>
-                                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Perfil da Clínica</CardTitle>
+                    <CardDescription>
+                        Essas informações serão usadas para identificar sua clínica em relatórios e documentos.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Form {...form}>
+                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                        <FormField
+                            control={form.control}
+                            name="clinicName"
+                            render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Nome da Clínica</FormLabel>
+                                <FormControl>
+                                <Input placeholder="Nome da sua clínica" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="cnpj"
+                            render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>CNPJ</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="00.000.000/0000-00" {...field} onChange={handleCnpjChange} maxLength={18} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                            )}
+                        />
+                        <div className="grid grid-cols-2 gap-4">
                                 <FormField
-                                    control={form.control}
-                                    name="clinicName"
-                                    render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Nome da Clínica</FormLabel>
-                                        <FormControl>
-                                        <Input placeholder="Nome da sua clínica" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                    )}
-                                />
+                                control={form.control}
+                                name="email"
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Email de Contato</FormLabel>
+                                    <FormControl>
+                                    <Input placeholder="contato@clinica.com" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
                                 <FormField
-                                    control={form.control}
-                                    name="cnpj"
-                                    render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>CNPJ</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder="00.000.000/0000-00" {...field} onChange={handleCnpjChange} maxLength={18} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                    )}
-                                />
-                                <div className="grid grid-cols-2 gap-4">
-                                     <FormField
-                                        control={form.control}
-                                        name="email"
-                                        render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Email de Contato</FormLabel>
-                                            <FormControl>
-                                            <Input placeholder="contato@clinica.com" {...field} />
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                        )}
-                                    />
-                                     <FormField
-                                        control={form.control}
-                                        name="phone"
-                                        render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Telefone</FormLabel>
-                                            <FormControl>
-                                            <Input placeholder="(99) 99999-9999" {...field} />
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                        )}
-                                    />
-                                </div>
-                                <FormField
-                                    control={form.control}
-                                    name="street"
-                                    render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Endereço</FormLabel>
-                                        <FormControl>
-                                        <Input placeholder="Rua, Avenida, etc." {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                    )}
-                                />
-                                <div className="grid grid-cols-3 gap-4">
-                                    <FormField
-                                        control={form.control}
-                                        name="city"
-                                        render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Cidade</FormLabel>
-                                            <FormControl>
-                                            <Input placeholder="Sua cidade" {...field} />
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                        )}
-                                    />
-                                    <FormField
-                                        control={form.control}
-                                        name="state"
-                                        render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Estado</FormLabel>
-                                            <FormControl>
-                                            <Input placeholder="UF" {...field} />
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                        )}
-                                    />
-                                    <FormField
-                                        control={form.control}
-                                        name="zip"
-                                        render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>CEP</FormLabel>
-                                            <FormControl>
-                                            <Input placeholder="00000-000" {...field} />
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                        )}
-                                    />
-                                </div>
-                                <Button type="submit">Salvar Alterações</Button>
-                                </form>
-                            </Form>
-                        </CardContent>
-                    </Card>
-                </TabsContent>
-                <TabsContent value="appearance">
-                     <Card>
-                        <CardHeader>
-                            <CardTitle>Aparência</CardTitle>
-                            <CardDescription>
-                                Personalize a aparência do sistema para combinar com a identidade visual da sua clínica.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                           <p className="text-sm text-muted-foreground">Em breve você poderá personalizar as cores do sistema.</p>
-                        </CardContent>
-                    </Card>
-                </TabsContent>
-            </Tabs>
+                                control={form.control}
+                                name="phone"
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Telefone</FormLabel>
+                                    <FormControl>
+                                    <Input placeholder="(99) 99999-9999" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
+                        </div>
+                        <FormField
+                            control={form.control}
+                            name="street"
+                            render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Endereço</FormLabel>
+                                <FormControl>
+                                <Input placeholder="Rua, Avenida, etc." {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                            )}
+                        />
+                        <div className="grid grid-cols-3 gap-4">
+                            <FormField
+                                control={form.control}
+                                name="city"
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Cidade</FormLabel>
+                                    <FormControl>
+                                    <Input placeholder="Sua cidade" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="state"
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Estado</FormLabel>
+                                    <FormControl>
+                                    <Input placeholder="UF" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="zip"
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>CEP</FormLabel>
+                                    <FormControl>
+                                    <Input placeholder="00000-000" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
+                        </div>
+                        <Button type="submit">Salvar Alterações</Button>
+                        </form>
+                    </Form>
+                </CardContent>
+            </Card>
         </main>
     )
 }
