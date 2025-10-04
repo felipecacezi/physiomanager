@@ -50,7 +50,7 @@ import { suppliers } from '../suppliers/data';
 import { PayableDialog } from '@/components/dashboard/payable-dialog';
 import { ReceivableDialog } from '@/components/dashboard/receivable-dialog';
 
-const ITEMS_PER_PAGE = 10;
+const ITEMS_PER_PAGE = 5;
 
 export default function FinancialPage() {
   const [payables, setPayables] = React.useState<Payable[]>(initialPayables);

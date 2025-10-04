@@ -42,7 +42,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { SupplierDialog } from '@/components/dashboard/supplier-dialog';
 import { useToast } from "@/hooks/use-toast"
 
-const ITEMS_PER_PAGE = 10;
+const ITEMS_PER_PAGE = 5;
 
 export default function SuppliersPage() {
   const [supplierList, setSupplierList] = React.useState<Supplier[]>(suppliers);

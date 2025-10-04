@@ -42,7 +42,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { AgreementDialog } from '@/components/dashboard/agreement-dialog';
 import { useToast } from "@/hooks/use-toast"
 
-const ITEMS_PER_PAGE = 10;
+const ITEMS_PER_PAGE = 5;
 
 export default function AgreementsPage() {
   const [agreementList, setAgreementList] = React.useState<Agreement[]>(agreements);

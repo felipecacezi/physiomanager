@@ -42,7 +42,7 @@ import { ProcedureDialog } from '@/components/dashboard/procedure-dialog';
 import { useToast } from "@/hooks/use-toast";
 import { agreements } from '../agreements/data';
 
-const ITEMS_PER_PAGE = 10;
+const ITEMS_PER_PAGE = 5;
 
 export default function ProceduresPage() {
   const [procedureList, setProcedureList] = React.useState<Procedure[]>(procedures);

@@ -42,7 +42,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from "@/hooks/use-toast"
 import { PhysiotherapistDialog } from '@/components/dashboard/physiotherapist-dialog';
 
-const ITEMS_PER_PAGE = 10;
+const ITEMS_PER_PAGE = 5;
 
 type PhysiotherapistFormData = Omit<Physiotherapist, 'id'> & { password?: string };
 

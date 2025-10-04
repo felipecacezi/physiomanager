@@ -42,7 +42,7 @@ type Contact = {
   type: 'Paciente' | 'Fisioterapeuta' | 'Fornecedor' | 'Convênio';
 };
 
-const ITEMS_PER_PAGE = 15;
+const ITEMS_PER_PAGE = 5;
 
 export default function PhonebookPage() {
   const [searchQuery, setSearchQuery] = React.useState('');

@@ -42,7 +42,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { PatientDialog } from '@/components/dashboard/patient-dialog';
 import { useToast } from "@/hooks/use-toast"
 
-const ITEMS_PER_PAGE = 10;
+const ITEMS_PER_PAGE = 5;
 
 export default function PatientsPage() {
   const [patientList, setPatientList] = React.useState<Patient[]>(patients);
