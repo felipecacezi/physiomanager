@@ -83,3 +83,42 @@
     @apply bg-background text-foreground;
   }
 }
+
+.rbc-event {
+    background-color: hsl(var(--primary));
+    border-color: hsl(var(--border));
+    color: hsl(var(--primary-foreground));
+}
+
+.rbc-event:focus {
+    outline: 2px solid hsl(var(--ring));
+}
+
+.rbc-today {
+    background-color: hsl(var(--accent));
+}
+
+.rbc-toolbar button {
+    background-color: hsl(var(--card));
+    color: hsl(var(--card-foreground));
+    border: 1px solid hsl(var(--border));
+}
+
+.rbc-toolbar button:hover, .rbc-toolbar button:active, .rbc-toolbar button.rbc-active {
+    background-color: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+}
+
+.rbc-month-view {
+    overflow-x: hidden;
+}
+
+.rbc-month-row, .rbc-day-bg {
+    overflow: hidden;
+}
+
+.rbc-header {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
