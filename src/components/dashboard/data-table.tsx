@@ -46,7 +46,7 @@ interface DataTableProps<T> {
   children?: React.ReactNode;
 }
 
-const ITEMS_PER_PAGE = 5;
+const ITEMS_PER_PAGE = 20;
 
 export function DataTable<T>({
   columns,
