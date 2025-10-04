@@ -233,7 +233,7 @@ export default function FinancialPage() {
                     Nova Despesa
                 </Button>
             </div>
-            <TabsContent value="receivables" className='flex-1 flex flex-col'>
+            <TabsContent value="receivables" className='flex-1 flex flex-col mt-4'>
                 <Card className='flex flex-1 flex-col'>
                     <CardHeader>
                         <CardTitle>Contas a Receber</CardTitle>
@@ -291,7 +291,7 @@ export default function FinancialPage() {
                     </CardContent>
                 </Card>
             </TabsContent>
-            <TabsContent value="payables" className='flex-1 flex flex-col'>
+            <TabsContent value="payables" className='flex-1 flex flex-col mt-4'>
                  <Card className='flex flex-1 flex-col'>
                     <CardHeader>
                         <CardTitle>Contas a Pagar</CardTitle>
