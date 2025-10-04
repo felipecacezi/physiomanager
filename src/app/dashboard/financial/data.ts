@@ -34,9 +34,9 @@ const generatedPayables: Payable[] = suppliers.flatMap((supplier, index) => {
     supplierId: supplier.id,
     supplierName: supplier.name,
     description: 'Material de escritório',
-    amount: Math.random() * 200 + 50,
-    dueDate: addDays(today, Math.random() * 30 - 15).toISOString(),
-    status: Math.random() > 0.5 ? 'paid' : 'pending',
+    amount: 120.50 * (index + 1), // Consistent amount
+    dueDate: addDays(today, (index * 7) - 15).toISOString(), // Consistent date
+    status: (index % 2 === 0) ? 'paid' : 'pending',
   };
 
   const payable2: Payable = {
@@ -44,8 +44,8 @@ const generatedPayables: Payable[] = suppliers.flatMap((supplier, index) => {
     supplierId: supplier.id,
     supplierName: supplier.name,
     description: 'Equipamentos de fisioterapia',
-    amount: Math.random() * 1000 + 500,
-    dueDate: addDays(today, Math.random() * 60 - 30).toISOString(),
+    amount: 550.75 * (index + 1), // Consistent amount
+    dueDate: addDays(today, (index * 10) - 30).toISOString(), // Consistent date
     status: 'pending',
   };
   
@@ -64,11 +64,11 @@ const generatedReceivables: Receivable[] = appointments
     .filter(appt => appt.status === 'completed')
     .map((appt, index) => {
         const procedure = procedures.find(p => p.id === appt.procedureId);
-        const receivableStatus: 'pending' | 'received' = Math.random() > 0.3 ? 'received' : 'pending';
+        const receivableStatus: 'pending' | 'received' = (index % 3 === 0) ? 'pending' : 'received';
         let paymentDate: string | undefined = undefined;
 
         if (receivableStatus === 'received') {
-            paymentDate = addDays(new Date(appt.end), Math.floor(Math.random() * 5)).toISOString();
+            paymentDate = addDays(new Date(appt.end), (index % 5) + 1).toISOString();
         }
 
         return {
@@ -76,14 +76,17 @@ const generatedReceivables: Receivable[] = appointments
             appointmentId: appt.id,
             patientName: appt.patientName,
             agreementName: procedure?.agreementName || 'Particular',
-            amount: procedure?.price || Math.random() * 150 + 80,
+            amount: procedure?.price || 150,
             status: receivableStatus,
             paymentDate: paymentDate,
         };
 });
 
 export const initialReceivables: Receivable[] = generatedReceivables.sort((a,b) => {
-    const dateA = a.paymentDate ? new Date(a.paymentDate).getTime() : Infinity;
-    const dateB = b.paymentDate ? new Date(b.paymentDate).getTime() : Infinity;
-    return dateB - dateA;
+    if (a.paymentDate && b.paymentDate) {
+        return new Date(b.paymentDate).getTime() - new Date(a.paymentDate).getTime();
+    }
+    if (a.paymentDate) return -1;
+    if (b.paymentDate) return 1;
+    return 0;
 });

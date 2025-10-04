@@ -21,7 +21,7 @@ export type Appointment = {
 };
 
 const appointments: Appointment[] = [];
-const getRandomItem = <T>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
+const getItem = <T>(arr: T[], index: number): T => arr[index % arr.length];
 
 const year = 2025;
 const month = 9; // October is 0-indexed in JavaScript Dates
@@ -34,29 +34,36 @@ for (let day = 1; day <= daysInMonth; day++) {
         let startDateTime: Date;
         let slotKey: string;
         let physiotherapist;
-        let retries = 50; // Avoid infinite loops
+        let retries = 50; 
+
+        let physioIndex = (day + i) % physiotherapists.length;
 
         do {
-            physiotherapist = getRandomItem(physiotherapists);
-            const randomHour = Math.floor(Math.random() * 10) + 8; // 8 AM to 5 PM
-            const randomMinute = Math.random() > 0.5 ? 30 : 0;
+            physiotherapist = getItem(physiotherapists, physioIndex);
+            const hour = 8 + (i % 10); 
+            const minute = (i % 2) * 30;
 
             const baseDate = new Date(year, month, day);
-            startDateTime = set(baseDate, { hours: randomHour, minutes: randomMinute, seconds: 0, milliseconds: 0});
+            startDateTime = set(baseDate, { hours: hour, minutes: minute, seconds: 0, milliseconds: 0});
             
             slotKey = `${startDateTime.toISOString()}-${physiotherapist.id}`;
+            physioIndex = (physioIndex + 1) % physiotherapists.length;
             retries--;
         } while (dailySlots[slotKey] && retries > 0);
 
-        if (retries <=0) continue; // Could not find a free slot for this physio on this day.
+        if (retries <=0) continue; 
 
         dailySlots[slotKey] = true;
 
-        const patient = getRandomItem(patients);
-        const procedure = getRandomItem(procedures);
+        const patientIndex = (day * 10 + i) % patients.length;
+        const patient = getItem(patients, patientIndex);
+        
+        const procedureIndex = (day * 10 + i) % procedures.length;
+        const procedure = getItem(procedures, procedureIndex);
+        
         const endDateTime = addHours(startDateTime, 1);
         const statusOptions: Array<'scheduled' | 'completed' | 'canceled'> = ['scheduled', 'completed', 'canceled'];
-        const status = getRandomItem(statusOptions);
+        const status = getItem(statusOptions, i);
 
         appointments.push({
             id: (appointmentId++).toString(),
