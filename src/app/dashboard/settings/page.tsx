@@ -291,7 +291,7 @@ export default function SettingsPage() {
                                 )}
                                 <Input
                                     type="file"
-                                    ref={fileInputInputRef}
+                                    ref={fileInputRef}
                                     className="hidden"
                                     accept="image/png, image/jpeg, image/svg+xml"
                                     onChange={handleLogoChange}
@@ -372,5 +372,3 @@ export default function SettingsPage() {
         </main>
     )
 }
-
-    
