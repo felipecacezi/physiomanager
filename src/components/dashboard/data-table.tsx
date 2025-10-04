@@ -71,12 +71,12 @@ export function DataTable<T>({
     });
   }, [data, searchQuery, searchKey]);
 
-  const totalPages = Math.ceil(filteredData.length / ITEMS_PER_PAGE);
-
+  const totalPages = Math.ceil(data.length / ITEMS_PER_PAGE);
   const paginatedData = React.useMemo(() => {
     const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
     return filteredData.slice(startIndex, startIndex + ITEMS_PER_PAGE);
   }, [filteredData, currentPage]);
+
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
