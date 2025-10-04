@@ -42,6 +42,7 @@ const formSchema = z.object({
   status: z.enum(['active', 'inactive'], {
     required_error: 'Selecione um status.',
   }),
+  color: z.string(),
 }).refine(data => {
     if (data.password && data.password !== data.confirmPassword) {
         return false;
@@ -52,7 +53,7 @@ const formSchema = z.object({
     path: ["confirmPassword"],
 });
 
-type PhysiotherapistFormValues = Omit<Physiotherapist, 'id' | 'commission'> & { commission: number; password?: string };
+type PhysiotherapistFormValues = Omit<Physiotherapist, 'id'> & { password?: string };
 
 interface PhysiotherapistFormProps {
   onSubmit: (data: PhysiotherapistFormValues) => void;
@@ -62,15 +63,6 @@ interface PhysiotherapistFormProps {
 export function PhysiotherapistForm({ onSubmit, physiotherapist }: PhysiotherapistFormProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      name: '',
-      email: '',
-      crefito: '',
-      commission: 0,
-      status: 'active',
-      password: '',
-      confirmPassword: '',
-    },
   });
 
   useEffect(() => {
@@ -81,6 +73,7 @@ export function PhysiotherapistForm({ onSubmit, physiotherapist }: Physiotherapi
         crefito: physiotherapist.crefito,
         commission: physiotherapist.commission,
         status: physiotherapist.status,
+        color: physiotherapist.color,
         password: '',
         confirmPassword: '',
       });
@@ -91,6 +84,7 @@ export function PhysiotherapistForm({ onSubmit, physiotherapist }: Physiotherapi
         crefito: '',
         commission: 0,
         status: 'active',
+        color: `hsl(${Math.floor(Math.random() * 360)}, 70%, 60%)`,
         password: '',
         confirmPassword: ''
       });
