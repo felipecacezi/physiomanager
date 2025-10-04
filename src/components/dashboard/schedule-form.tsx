@@ -111,6 +111,7 @@ export function ScheduleForm({ onSubmit, appointment, patients, physiotherapists
       patientName: patient.name,
       physiotherapistId: values.physiotherapistId,
       physiotherapistName: physio.name,
+      physiotherapistColor: physio.color,
       procedureId: values.procedureId,
       procedureName: procedure.name,
       start: start.toISOString(),

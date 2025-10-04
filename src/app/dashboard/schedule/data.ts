@@ -11,6 +11,7 @@ export type Appointment = {
   patientName: string;
   physiotherapistId: string;
   physiotherapistName: string;
+  physiotherapistColor: string;
   procedureId: string;
   procedureName: string;
   start: string;
@@ -21,7 +22,6 @@ export type Appointment = {
 
 const appointments: Appointment[] = [];
 const getRandomItem = <T>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
-const usedSlots: { [key: string]: boolean } = {};
 
 const year = 2025;
 const month = 9; // October is 0-indexed in JavaScript Dates
@@ -64,6 +64,7 @@ for (let day = 1; day <= daysInMonth; day++) {
             patientName: patient.name,
             physiotherapistId: physiotherapist.id,
             physiotherapistName: physiotherapist.name,
+            physiotherapistColor: physiotherapist.color,
             procedureId: procedure.id,
             procedureName: procedure.name,
             start: startDateTime.toISOString(),

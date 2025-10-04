@@ -2,7 +2,7 @@
 'use client';
 
 import * as React from 'react';
-import { Calendar, dateFnsLocalizer } from 'react-big-calendar';
+import { Calendar, dateFnsLocalizer, EventProps } from 'react-big-calendar';
 import { format, parse, startOfWeek, getDay } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
@@ -50,6 +50,18 @@ const messages = {
   showMore: (total: number) => `+ Ver mais (${total})`,
 };
 
+type CalendarEvent = Appointment & {
+    title: string;
+    start: Date;
+    end: Date;
+}
+
+const CustomEvent = ({ event }: EventProps<CalendarEvent>) => (
+    <div className='text-xs'>
+      <strong>{format(event.start, 'HH:mm')}</strong> - {event.patientName}
+    </div>
+  );
+
 export default function SchedulePage() {
   const [appointments, setAppointments] = React.useState<Appointment[]>(initialAppointments);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
@@ -57,7 +69,6 @@ export default function SchedulePage() {
   const { toast } = useToast();
 
   const handleSelectEvent = (event: any) => {
-    // The event passed by react-big-calendar has more properties than our Appointment type
     const appointment = appointments.find(a => a.id === event.id);
     if(appointment) {
         setSelectedAppointment(appointment);
@@ -72,7 +83,6 @@ export default function SchedulePage() {
 
   const handleSaveAppointment = (data: Omit<Appointment, 'id'>) => {
     if (selectedAppointment) {
-      // Edit existing appointment
       const updatedList = appointments.map((appt) =>
         appt.id === selectedAppointment.id ? { ...selectedAppointment, ...data } : appt
       );
@@ -82,7 +92,6 @@ export default function SchedulePage() {
         description: `O agendamento foi atualizado com sucesso.`,
       });
     } else {
-      // Add new appointment
       const newAppointment: Appointment = {
         id: (appointments.length + 1).toString(),
         ...data,
@@ -109,17 +118,27 @@ export default function SchedulePage() {
     };
 
 
-  const events = appointments.map(appt => ({
+  const events: CalendarEvent[] = appointments.map(appt => ({
       ...appt,
       title: `${appt.patientName} - ${appt.procedureName}`,
       start: new Date(appt.start),
       end: new Date(appt.end),
   }));
 
+  const eventPropGetter = React.useCallback(
+    (event: CalendarEvent) => ({
+      style: {
+        backgroundColor: event.physiotherapistColor,
+        borderColor: event.physiotherapistColor,
+      },
+    }),
+    []
+  );
+
   return (
     <>
       <main className="flex flex-1 flex-col p-4 md:p-8">
-        <Card className="flex flex-col">
+        <Card className="flex flex-1 flex-col">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
                 <CardTitle>Agenda</CardTitle>
@@ -144,6 +163,10 @@ export default function SchedulePage() {
                     culture="pt-BR"
                     defaultView={'month'}
                     views={['month', 'week', 'day', 'agenda']}
+                    eventPropGetter={eventPropGetter}
+                    components={{
+                        event: CustomEvent,
+                    }}
                 />
             </div>
           </CardContent>
