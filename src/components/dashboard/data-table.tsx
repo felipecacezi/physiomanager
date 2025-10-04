@@ -64,7 +64,10 @@ export function DataTable<T>({
     if (!searchQuery) return data;
     return data.filter((item) => {
         const value = item[searchKey];
-        return typeof value === 'string' && value.toLowerCase().includes(searchQuery.toLowerCase());
+        if (typeof value === 'string') {
+            return value.toLowerCase().includes(searchQuery.toLowerCase());
+        }
+        return false;
     });
   }, [data, searchQuery, searchKey]);
 
@@ -86,48 +89,35 @@ export function DataTable<T>({
     } else {
       items.push(1);
       if (currentPage > 3) items.push('ellipsis');
-      if (currentPage > 2) items.push(currentPage - 1);
-      if (currentPage > 1 && currentPage < totalPages) items.push(currentPage);
-      if (currentPage < totalPages - 1) items.push(currentPage + 1);
+      
+      const pageRange = [];
+      let startPage = Math.max(2, currentPage - 1);
+      let endPage = Math.min(totalPages - 1, currentPage + 1);
+
+      if (currentPage < 3) {
+        endPage = 3;
+      }
+      if (currentPage > totalPages - 2) {
+        startPage = totalPages - 2;
+      }
+
+      for (let i = startPage; i <= endPage; i++) {
+        pageRange.push(i);
+      }
+      
+      for (const page of pageRange) {
+        if(!items.includes(page)) {
+          items.push(page);
+        }
+      }
+
       if (currentPage < totalPages - 2) items.push('ellipsis');
       items.push(totalPages);
     }
-    const uniqueItems: (number | 'ellipsis')[] = [];
-    let lastItem: (number | 'ellipsis') | null = null;
-    for (const item of items) {
-        if (item === 'ellipsis' && lastItem === 'ellipsis') continue;
-        if (
-            typeof item === 'number' && typeof lastItem === 'number' &&
-            item - lastItem > 1 &&
-            !items.slice(index-2, index+2).includes(item-1) && 
-            !items.slice(index-2, index+2).includes(item+1)
-        ) {
-             uniqueItems.push('ellipsis');
-        }
-        if(!uniqueItems.includes(item)) uniqueItems.push(item);
-        lastItem = item;
-    }
     
-    // Final cleanup of ellipses
-    const cleanedItems: (number | 'ellipsis')[] = [];
-    for(let i=0; i<uniqueItems.length; i++) {
-        if(uniqueItems[i] === 'ellipsis' && uniqueItems[i-1] === 'ellipsis') continue;
-        if(
-            i > 1 && 
-            uniqueItems[i-1] === 'ellipsis' && 
-            typeof uniqueItems[i] === 'number' &&
-            typeof uniqueItems[i-2] === 'number' &&
-            uniqueItems[i] === uniqueItems[i-2]! + 2
-        ) {
-            cleanedItems.splice(cleanedItems.length - 1, 1, uniqueItems[i-2]! + 1);
-        }
-        cleanedItems.push(uniqueItems[i]);
-    }
-
-
-    return cleanedItems.filter((item, index, self) => 
-      item !== 'ellipsis' || (item === 'ellipsis' && self[index - 1] !== 'ellipsis')
-    );
+    // Clean up consecutive ellipses
+    const cleanedItems = items.filter((item, index, arr) => item !== 'ellipsis' || arr[index - 1] !== 'ellipsis');
+    return cleanedItems;
   };
 
   return (
