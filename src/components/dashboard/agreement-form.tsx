@@ -25,6 +25,15 @@ const formSchema = z.object({
   ansRegister: z.string().min(6, {
     message: 'O registro ANS deve ter 6 dígitos.',
   }),
+  contactName: z.string().min(2, {
+    message: 'O nome do contato deve ter pelo menos 2 caracteres.',
+  }),
+  contactEmail: z.string().email({
+    message: 'Por favor, insira um email válido.',
+  }),
+  contactPhone: z.string().min(10, {
+    message: 'O telefone deve ter pelo menos 10 dígitos.',
+  }),
   status: z.enum(['active', 'inactive'], {
     required_error: 'Selecione um status.',
   }),
@@ -43,6 +52,9 @@ export function AgreementForm({ onSubmit, agreement }: AgreementFormProps) {
     defaultValues: {
       name: '',
       ansRegister: '',
+      contactName: '',
+      contactEmail: '',
+      contactPhone: '',
       status: 'active',
     },
   });
@@ -52,12 +64,18 @@ export function AgreementForm({ onSubmit, agreement }: AgreementFormProps) {
       form.reset({
         name: agreement.name,
         ansRegister: agreement.ansRegister,
+        contactName: agreement.contactName,
+        contactEmail: agreement.contactEmail,
+        contactPhone: agreement.contactPhone,
         status: agreement.status,
       });
     } else {
       form.reset({
         name: '',
         ansRegister: '',
+        contactName: '',
+        contactEmail: '',
+        contactPhone: '',
         status: 'active',
       });
     }
@@ -111,6 +129,47 @@ export function AgreementForm({ onSubmit, agreement }: AgreementFormProps) {
             </FormItem>
           )}
         />
+         <FormField
+          control={form.control}
+          name="contactName"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Nome do Contato</FormLabel>
+              <FormControl>
+                <Input placeholder="Nome do contato no convênio" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+         <div className="grid grid-cols-2 gap-4">
+            <FormField
+            control={form.control}
+            name="contactEmail"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Email de Contato</FormLabel>
+                <FormControl>
+                    <Input placeholder="contato@convenio.com" {...field} />
+                </FormControl>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+            <FormField
+            control={form.control}
+            name="contactPhone"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Telefone de Contato</FormLabel>
+                <FormControl>
+                    <Input placeholder="(99) 99999-9999" {...field} />
+                </FormControl>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+        </div>
         <FormField
           control={form.control}
           name="status"

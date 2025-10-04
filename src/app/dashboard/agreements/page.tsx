@@ -202,6 +202,8 @@ export default function AgreementsPage() {
                     <TableRow>
                       <TableHead>Nome</TableHead>
                       <TableHead>Registro ANS</TableHead>
+                      <TableHead>Contato</TableHead>
+                      <TableHead>Telefone</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead className="text-right">Ações</TableHead>
                     </TableRow>
@@ -211,6 +213,8 @@ export default function AgreementsPage() {
                       <TableRow key={agreement.id}>
                         <TableCell className="font-medium">{agreement.name}</TableCell>
                         <TableCell>{agreement.ansRegister}</TableCell>
+                        <TableCell>{agreement.contactName}</TableCell>
+                        <TableCell>{agreement.contactPhone}</TableCell>
                         <TableCell>
                           <Badge
                             variant={
