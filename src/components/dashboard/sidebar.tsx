@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   ClipboardList,
   Truck,
+  BookUser,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -62,6 +63,11 @@ const menuItems = [
     href: "/dashboard/suppliers",
     label: "Fornecedores",
     icon: Truck,
+  },
+  {
+    href: "/dashboard/phonebook",
+    label: "Lista Telefônica",
+    icon: BookUser,
   },
   {
     href: "/dashboard/financial",
