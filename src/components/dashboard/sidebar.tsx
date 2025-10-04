@@ -11,6 +11,7 @@ import {
   Stethoscope,
   Users,
   ShieldCheck,
+  ClipboardList,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -50,6 +51,11 @@ const menuItems = [
     href: "/dashboard/agreements",
     label: "Convênios",
     icon: ShieldCheck,
+  },
+  {
+    href: "/dashboard/procedures",
+    label: "Procedimentos",
+    icon: ClipboardList,
   },
   {
     href: "/dashboard/financial",
