@@ -174,7 +174,7 @@ export default function ProceduresPage() {
           <Card className="flex flex-1 flex-col">
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
-                <CardTitle>Procedimentos</CardTitle>
+                <CardTitle>Procedimentos (TUSS)</CardTitle>
                 <CardDescription>
                   Gerencie os procedimentos realizados na clínica.
                 </CardDescription>
@@ -204,6 +204,7 @@ export default function ProceduresPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
+                      <TableHead>Código TUSS</TableHead>
                       <TableHead>Nome do Procedimento</TableHead>
                       <TableHead>Convênio</TableHead>
                       <TableHead>Valor de Repasse</TableHead>
@@ -213,6 +214,7 @@ export default function ProceduresPage() {
                   <TableBody>
                     {paginatedProcedures.map((procedure: Procedure) => (
                       <TableRow key={procedure.id}>
+                        <TableCell className="font-mono">{procedure.tussCode}</TableCell>
                         <TableCell className="font-medium">{procedure.name}</TableCell>
                         <TableCell>{procedure.agreementName}</TableCell>
                         <TableCell>

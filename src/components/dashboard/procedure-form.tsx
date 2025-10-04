@@ -22,12 +22,21 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { Procedure } from '@/app/dashboard/procedures/data';
+import { procedureGroups } from '@/app/dashboard/procedures/data';
 import type { Agreement } from '@/app/dashboard/agreements/data';
 import { useEffect } from 'react';
 
 const formSchema = z.object({
+  tussCode: z.string().min(8, {
+    message: 'O código TUSS deve ter 8 dígitos.',
+  }).max(8, {
+    message: 'O código TUSS deve ter 8 dígitos.',
+  }),
   name: z.string().min(2, {
     message: 'O nome deve ter pelo menos 2 caracteres.',
+  }),
+  tussGroup: z.string({
+    required_error: "Selecione um grupo TUSS.",
   }),
   agreementId: z.string({
     required_error: "Selecione um convênio.",
@@ -51,7 +60,9 @@ export function ProcedureForm({ onSubmit, procedure, agreements }: ProcedureForm
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      tussCode: '',
       name: '',
+      tussGroup: '',
       agreementId: '',
       price: 0,
     },
@@ -60,13 +71,17 @@ export function ProcedureForm({ onSubmit, procedure, agreements }: ProcedureForm
   useEffect(() => {
     if (procedure) {
       form.reset({
+        tussCode: procedure.tussCode,
         name: procedure.name,
+        tussGroup: procedure.tussGroup,
         agreementId: procedure.agreementId,
         price: procedure.price,
       });
     } else {
       form.reset({
+        tussCode: '',
         name: '',
+        tussGroup: '',
         agreementId: '',
         price: 0,
       });
@@ -77,10 +92,58 @@ export function ProcedureForm({ onSubmit, procedure, agreements }: ProcedureForm
     onSubmit(values);
     form.reset();
   };
+  
+  const handleTussCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.replace(/\D/g, '');
+    form.setValue('tussCode', value);
+  };
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
+        <div className="grid grid-cols-2 gap-4">
+            <FormField
+                control={form.control}
+                name="tussCode"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Código TUSS</FormLabel>
+                    <FormControl>
+                        <Input 
+                            placeholder="Ex: 20104279" 
+                            {...field}
+                            maxLength={8}
+                            onChange={handleTussCodeChange}
+                        />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+            <FormField
+                control={form.control}
+                name="tussGroup"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Grupo TUSS</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                            <SelectTrigger>
+                            <SelectValue placeholder="Selecione o grupo" />
+                            </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            {procedureGroups.map((group) => (
+                                <SelectItem key={group} value={group}>{group}</SelectItem>
+                            ))}
+                        </SelectContent>
+                        </Select>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+        </div>
+
         <FormField
           control={form.control}
           name="name"
@@ -88,7 +151,7 @@ export function ProcedureForm({ onSubmit, procedure, agreements }: ProcedureForm
             <FormItem>
               <FormLabel>Nome do Procedimento</FormLabel>
               <FormControl>
-                <Input placeholder="Ex: Sessão de Fisioterapia" {...field} />
+                <Input placeholder="Ex: Consulta Fisioterapêutica" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
