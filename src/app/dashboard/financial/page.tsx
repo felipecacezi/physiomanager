@@ -18,6 +18,8 @@ import { suppliers } from '../suppliers/data';
 import { PayableDialog } from '@/components/dashboard/payable-dialog';
 import { ReceivableDialog } from '@/components/dashboard/receivable-dialog';
 import { DataTable, type DataTableColumn } from '@/components/dashboard/data-table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 export default function FinancialPage() {
   const [payables, setPayables] = React.useState<Payable[]>(initialPayables);
@@ -186,28 +188,44 @@ export default function FinancialPage() {
 
   return (
     <>
-      <main className="flex flex-1 flex-col p-4 md:p-8 gap-8">
-        <DataTable
-            columns={receivableColumns}
-            data={receivables}
-            searchKey="patientName"
-            searchPlaceholder="Buscar por paciente..."
-            title="Contas a Receber"
-            description="Visualize as entradas de atendimentos."
-        />
-        <DataTable
-            columns={payableColumns}
-            data={payables}
-            searchKey="supplierName"
-            searchPlaceholder="Buscar por fornecedor..."
-            title="Contas a Pagar"
-            description="Gerencie os pagamentos para fornecedores."
-        >
-            <Button onClick={handleOpenPayableModalForCreate}>
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Nova Despesa
-            </Button>
-        </DataTable>
+      <main className="flex flex-1 flex-col p-4 md:p-8">
+        <Tabs defaultValue="receivables" className="flex flex-1 flex-col">
+            <div className="flex items-center justify-between mb-4">
+                <div>
+                    <h1 className="text-2xl font-bold">Financeiro</h1>
+                    <p className="text-muted-foreground">Gerencie suas contas a pagar e a receber.</p>
+                </div>
+                <TabsList>
+                    <TabsTrigger value="receivables">Contas a Receber</TabsTrigger>
+                    <TabsTrigger value="payables">Contas a Pagar</TabsTrigger>
+                </TabsList>
+            </div>
+            <TabsContent value="receivables" className="flex-1">
+                <DataTable
+                    columns={receivableColumns}
+                    data={receivables}
+                    searchKey="patientName"
+                    searchPlaceholder="Buscar por paciente..."
+                    title="Contas a Receber"
+                    description="Visualize as entradas de atendimentos."
+                />
+            </TabsContent>
+            <TabsContent value="payables" className="flex-1">
+                <DataTable
+                    columns={payableColumns}
+                    data={payables}
+                    searchKey="supplierName"
+                    searchPlaceholder="Buscar por fornecedor..."
+                    title="Contas a Pagar"
+                    description="Gerencie os pagamentos para fornecedores."
+                >
+                    <Button onClick={handleOpenPayableModalForCreate}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Nova Despesa
+                    </Button>
+                </DataTable>
+            </TabsContent>
+        </Tabs>
       </main>
       <PayableDialog
         isOpen={isPayableModalOpen}
