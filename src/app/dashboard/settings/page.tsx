@@ -20,6 +20,7 @@ import { useToast } from "@/hooks/use-toast";
 import Image from 'next/image';
 import { Upload } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const profileFormSchema = z.object({
   clinicName: z.string().min(2, {
@@ -53,6 +54,15 @@ const passwordFormSchema = z.object({
 
 type PasswordFormValues = z.infer<typeof passwordFormSchema>;
 
+const userFormSchema = z.object({
+    name: z.string().min(2, { message: "O nome é obrigatório." }),
+    email: z.string().email({ message: "Por favor, insira um email válido." }),
+    password: z.string().min(6, { message: "A senha deve ter pelo menos 6 caracteres." }),
+    role: z.enum(['admin', 'physiotherapist'], { required_error: 'Selecione uma função.' })
+});
+
+type UserFormValues = z.infer<typeof userFormSchema>;
+
 
 export default function SettingsPage() {
     const { toast } = useToast();
@@ -83,6 +93,16 @@ export default function SettingsPage() {
         }
     });
 
+    const userForm = useForm<UserFormValues>({
+        resolver: zodResolver(userFormSchema),
+        defaultValues: {
+            name: "",
+            email: "",
+            password: "",
+            role: undefined,
+        }
+    });
+
     function onProfileSubmit(data: ProfileFormValues) {
         console.log(data);
         toast({
@@ -99,6 +119,16 @@ export default function SettingsPage() {
             description: "Sua senha foi alterada com sucesso.",
         });
         passwordForm.reset();
+    }
+
+    function onUserSubmit(data: UserFormValues) {
+        console.log(data);
+        // TODO: Handle user creation logic
+        toast({
+            title: "Usuário Criado",
+            description: `O usuário ${data.name} foi criado com sucesso.`,
+        });
+        userForm.reset();
     }
     
     const handleCnpjChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -140,10 +170,11 @@ export default function SettingsPage() {
                 </div>
             </div>
             <Tabs defaultValue="profile" className="flex flex-1 flex-col">
-                <TabsList className="grid w-full max-w-lg grid-cols-3">
+                <TabsList className="grid w-full max-w-lg grid-cols-4">
                     <TabsTrigger value="profile">Perfil da Clínica</TabsTrigger>
                     <TabsTrigger value="appearance">Aparência</TabsTrigger>
                     <TabsTrigger value="security">Segurança</TabsTrigger>
+                    <TabsTrigger value="users">Usuários</TabsTrigger>
                 </TabsList>
                 <TabsContent value="profile" className="mt-6">
                     <Card>
@@ -368,7 +399,86 @@ export default function SettingsPage() {
                         </CardContent>
                     </Card>
                 </TabsContent>
+                <TabsContent value="users" className="mt-6">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Gerenciamento de Usuários</CardTitle>
+                            <CardDescription>
+                                Adicione novos usuários e gerencie permissões de acesso ao sistema.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <Form {...userForm}>
+                                <form onSubmit={userForm.handleSubmit(onUserSubmit)} className="space-y-6">
+                                    <FormField
+                                        control={userForm.control}
+                                        name="name"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Nome Completo</FormLabel>
+                                                <FormControl>
+                                                    <Input placeholder="Nome do usuário" {...field} />
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={userForm.control}
+                                        name="email"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Email de Acesso</FormLabel>
+                                                <FormControl>
+                                                    <Input type="email" placeholder="usuario@email.com" {...field} />
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={userForm.control}
+                                        name="password"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Senha</FormLabel>
+                                                <FormControl>
+                                                    <Input type="password" placeholder="Mínimo de 6 caracteres" {...field} />
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={userForm.control}
+                                        name="role"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Função</FormLabel>
+                                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                    <FormControl>
+                                                        <SelectTrigger>
+                                                            <SelectValue placeholder="Selecione a função do usuário" />
+                                                        </SelectTrigger>
+                                                    </FormControl>
+                                                    <SelectContent>
+                                                        <SelectItem value="admin">Administrador</SelectItem>
+                                                        <SelectItem value="physiotherapist">Fisioterapeuta</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <Button type="submit">Criar Usuário</Button>
+                                </form>
+                            </Form>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
             </Tabs>
         </main>
     )
 }
+
+    
