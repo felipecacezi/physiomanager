@@ -1,6 +1,7 @@
 
 'use client';
 
+import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
@@ -16,6 +17,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from "@/hooks/use-toast";
+import Image from 'next/image';
+import { Upload } from 'lucide-react';
 
 const profileFormSchema = z.object({
   clinicName: z.string().min(2, {
@@ -52,6 +55,9 @@ type PasswordFormValues = z.infer<typeof passwordFormSchema>;
 
 export default function SettingsPage() {
     const { toast } = useToast();
+    const [logoPreview, setLogoPreview] = React.useState<string | null>("https://placehold.co/300x100/E2E8F0/A0AEC0?text=Sua+Logo");
+    const fileInputRef = React.useRef<HTMLInputElement>(null);
+
 
     const profileForm = useForm<ProfileFormValues>({
         resolver: zodResolver(profileFormSchema),
@@ -104,6 +110,26 @@ export default function SettingsPage() {
         profileForm.setValue('cnpj', value);
     };
 
+    const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setLogoPreview(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handleLogoSubmit = () => {
+        // TODO: Handle logo upload logic
+        console.log("Logo a ser salva:", logoPreview);
+        toast({
+            title: "Logo Atualizada",
+            description: "A logo da sua clínica foi atualizada com sucesso.",
+        })
+    };
+
     return (
         <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
              <div className="flex items-center justify-between mb-4">
@@ -112,184 +138,228 @@ export default function SettingsPage() {
                     <p className="text-muted-foreground">Gerencie as informações da sua clínica e sua conta.</p>
                 </div>
             </div>
-            <div className='grid gap-6'>
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Perfil da Clínica</CardTitle>
-                        <CardDescription>
-                            Essas informações serão usadas para identificar sua clínica em relatórios e documentos.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <Form {...profileForm}>
-                            <form onSubmit={profileForm.handleSubmit(onProfileSubmit)} className="space-y-8">
-                            <FormField
-                                control={profileForm.control}
-                                name="clinicName"
-                                render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Nome da Clínica</FormLabel>
-                                    <FormControl>
-                                    <Input placeholder="Nome da sua clínica" {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={profileForm.control}
-                                name="cnpj"
-                                render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>CNPJ</FormLabel>
-                                    <FormControl>
-                                        <Input placeholder="00.000.000/0000-00" {...field} onChange={handleCnpjChange} maxLength={18} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                                )}
-                            />
-                            <div className="grid grid-cols-2 gap-4">
+            <div className='grid gap-6 lg:grid-cols-2'>
+                <div className='space-y-6'>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Perfil da Clínica</CardTitle>
+                            <CardDescription>
+                                Essas informações serão usadas para identificar sua clínica em relatórios e documentos.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <Form {...profileForm}>
+                                <form onSubmit={profileForm.handleSubmit(onProfileSubmit)} className="space-y-8">
+                                <FormField
+                                    control={profileForm.control}
+                                    name="clinicName"
+                                    render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Nome da Clínica</FormLabel>
+                                        <FormControl>
+                                        <Input placeholder="Nome da sua clínica" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={profileForm.control}
+                                    name="cnpj"
+                                    render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>CNPJ</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="00.000.000/0000-00" {...field} onChange={handleCnpjChange} maxLength={18} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                    )}
+                                />
+                                <div className="grid grid-cols-2 gap-4">
+                                        <FormField
+                                        control={profileForm.control}
+                                        name="email"
+                                        render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Email de Contato</FormLabel>
+                                            <FormControl>
+                                            <Input placeholder="contato@clinica.com" {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                        )}
+                                    />
+                                        <FormField
+                                        control={profileForm.control}
+                                        name="phone"
+                                        render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Telefone</FormLabel>
+                                            <FormControl>
+                                            <Input placeholder="(99) 99999-9999" {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                        )}
+                                    />
+                                </div>
+                                <FormField
+                                    control={profileForm.control}
+                                    name="street"
+                                    render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Endereço</FormLabel>
+                                        <FormControl>
+                                        <Input placeholder="Rua, Avenida, etc." {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                    )}
+                                />
+                                <div className="grid grid-cols-3 gap-4">
                                     <FormField
-                                    control={profileForm.control}
-                                    name="email"
-                                    render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Email de Contato</FormLabel>
-                                        <FormControl>
-                                        <Input placeholder="contato@clinica.com" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                    )}
-                                />
+                                        control={profileForm.control}
+                                        name="city"
+                                        render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Cidade</FormLabel>
+                                            <FormControl>
+                                            <Input placeholder="Sua cidade" {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                        )}
+                                    />
                                     <FormField
-                                    control={profileForm.control}
-                                    name="phone"
-                                    render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Telefone</FormLabel>
-                                        <FormControl>
-                                        <Input placeholder="(99) 99999-9999" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                    )}
-                                />
-                            </div>
-                            <FormField
-                                control={profileForm.control}
-                                name="street"
-                                render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Endereço</FormLabel>
-                                    <FormControl>
-                                    <Input placeholder="Rua, Avenida, etc." {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
+                                        control={profileForm.control}
+                                        name="state"
+                                        render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Estado</FormLabel>
+                                            <FormControl>
+                                            <Input placeholder="UF" {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={profileForm.control}
+                                        name="zip"
+                                        render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>CEP</FormLabel>
+                                            <FormControl>
+                                            <Input placeholder="00000-000" {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                        )}
+                                    />
+                                </div>
+                                <Button type="submit">Salvar Alterações</Button>
+                                </form>
+                            </Form>
+                        </CardContent>
+                    </Card>
+                </div>
+                <div className='space-y-6'>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Logo da Clínica</CardTitle>
+                            <CardDescription>
+                                Faça o upload da logo que será exibida nos seus relatórios.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                           <div className="flex flex-col items-center justify-center space-y-4 rounded-lg border-2 border-dashed border-muted-foreground/30 p-8">
+                                {logoPreview && (
+                                    <Image
+                                        src={logoPreview}
+                                        alt="Pré-visualização da logo"
+                                        width={240}
+                                        height={80}
+                                        className="max-h-20 w-auto object-contain"
+                                    />
                                 )}
-                            />
-                            <div className="grid grid-cols-3 gap-4">
-                                <FormField
-                                    control={profileForm.control}
-                                    name="city"
-                                    render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Cidade</FormLabel>
-                                        <FormControl>
-                                        <Input placeholder="Sua cidade" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                    )}
+                                <Input
+                                    type="file"
+                                    ref={fileInputRef}
+                                    className="hidden"
+                                    accept="image/png, image/jpeg, image/svg+xml"
+                                    onChange={handleLogoChange}
                                 />
-                                <FormField
-                                    control={profileForm.control}
-                                    name="state"
-                                    render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Estado</FormLabel>
-                                        <FormControl>
-                                        <Input placeholder="UF" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={profileForm.control}
-                                    name="zip"
-                                    render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>CEP</FormLabel>
-                                        <FormControl>
-                                        <Input placeholder="00000-000" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                    )}
-                                />
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => fileInputRef.current?.click()}
+                                >
+                                    <Upload className="mr-2 h-4 w-4" />
+                                    Escolher Arquivo
+                                </Button>
+                                <p className="text-xs text-muted-foreground">
+                                    PNG, JPG ou SVG. Recomendado 300x100px.
+                                </p>
                             </div>
-                            <Button type="submit">Salvar Alterações</Button>
-                            </form>
-                        </Form>
-                    </CardContent>
-                </Card>
-                 <Card>
-                    <CardHeader>
-                        <CardTitle>Alterar Senha</CardTitle>
-                        <CardDescription>
-                            Para sua segurança, recomendamos que você altere sua senha periodicamente.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <Form {...passwordForm}>
-                            <form onSubmit={passwordForm.handleSubmit(onPasswordSubmit)} className="space-y-6">
-                                <FormField
-                                    control={passwordForm.control}
-                                    name="currentPassword"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Senha Atual</FormLabel>
-                                            <FormControl>
-                                                <Input type="password" placeholder="Sua senha atual" {...field} />
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={passwordForm.control}
-                                    name="newPassword"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Nova Senha</FormLabel>
-                                            <FormControl>
-                                                <Input type="password" placeholder="Mínimo de 6 caracteres" {...field} />
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={passwordForm.control}
-                                    name="confirmPassword"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Confirme a Nova Senha</FormLabel>
-                                            <FormControl>
-                                                <Input type="password" placeholder="Repita a nova senha" {...field} />
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <Button type="submit">Alterar Senha</Button>
-                            </form>
-                        </Form>
-                    </CardContent>
-                </Card>
+                            <Button onClick={handleLogoSubmit}>Salvar Logo</Button>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Alterar Senha</CardTitle>
+                            <CardDescription>
+                                Para sua segurança, recomendamos que você altere sua senha periodicamente.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <Form {...passwordForm}>
+                                <form onSubmit={passwordForm.handleSubmit(onPasswordSubmit)} className="space-y-6">
+                                    <FormField
+                                        control={passwordForm.control}
+                                        name="currentPassword"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Senha Atual</FormLabel>
+                                                <FormControl>
+                                                    <Input type="password" placeholder="Sua senha atual" {...field} />
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={passwordForm.control}
+                                        name="newPassword"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Nova Senha</FormLabel>
+                                                <FormControl>
+                                                    <Input type="password" placeholder="Mínimo de 6 caracteres" {...field} />
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={passwordForm.control}
+                                        name="confirmPassword"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Confirme a Nova Senha</FormLabel>
+                                                <FormControl>
+                                                    <Input type="password" placeholder="Repita a nova senha" {...field} />
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <Button type="submit">Alterar Senha</Button>
+                                </form>
+                            </Form>
+                        </CardContent>
+                    </Card>
+                </div>
             </div>
         </main>
     )
