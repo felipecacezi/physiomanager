@@ -10,6 +10,7 @@ import {
   Settings,
   Stethoscope,
   Users,
+  ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -46,6 +47,11 @@ const menuItems = [
     icon: HeartPulse,
   },
   {
+    href: "/dashboard/agreements",
+    label: "Convênios",
+    icon: ShieldCheck,
+  },
+  {
     href: "/dashboard/financial",
     label: "Financeiro",
     icon: CircleDollarSign,
@@ -79,7 +85,7 @@ export function DashboardSidebar() {
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname === item.href}
+                isActive={pathname.startsWith(item.href) && (item.href === '/dashboard' ? pathname === item.href : true)}
                 icon={<item.icon />}
                 tooltip={item.label}
               >
