@@ -50,79 +50,6 @@ const messages = {
   showMore: (total: number) => `+ Ver mais (${total})`,
 };
 
-function CalendarStyles() {
-    return (
-      <style>{`
-        .rbc-calendar {
-            --rbc-height: 700px;
-        }
-
-        .rbc-toolbar {
-            --tw-mb: 1rem;
-            margin-bottom: var(--tw-mb);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .rbc-toolbar-label {
-            font-size: 1.25rem;
-            line-height: 1.75rem;
-            font-weight: 700;
-        }
-
-        .rbc-btn-group {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .rbc-btn-group button {
-            border-radius: 0.375rem;
-            border-width: 1px;
-            background-color: hsl(var(--card));
-            padding-left: 0.75rem;
-            padding-right: 0.75rem;
-            padding-top: 0.375rem;
-            padding-bottom: 0.375rem;
-            font-size: 0.875rem;
-            line-height: 1.25rem;
-            font-weight: 500;
-            color: hsl(var(--card-foreground));
-            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-            transition-duration: 150ms;
-        }
-        
-        .rbc-btn-group button:hover {
-            background-color: hsl(var(--muted));
-        }
-
-        .rbc-btn-group button.rbc-active {
-            color: hsl(var(--primary-foreground));
-            background-color: hsl(var(--primary));
-        }
-
-        .rbc-btn-group button.rbc-active:hover {
-            background-color: hsl(var(--primary) / 0.9);
-        }
-
-        .rbc-event {
-            border-radius: 0.375rem;
-            background-color: hsl(var(--primary));
-            padding: 0.25rem;
-            font-size: 0.75rem;
-            line-height: 1rem;
-            color: hsl(var(--primary-foreground));
-        }
-
-        .rbc-day-bg.rbc-today {
-            background-color: hsl(var(--accent) / 0.3);
-        }
-      `}</style>
-    );
-}
-
 export default function SchedulePage() {
   const [appointments, setAppointments] = React.useState<Appointment[]>(initialAppointments);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
@@ -191,9 +118,8 @@ export default function SchedulePage() {
 
   return (
     <>
-      <CalendarStyles />
       <main className="flex flex-1 flex-col p-4 md:p-8">
-        <Card className="h-full flex flex-col">
+        <Card className="flex flex-col">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
                 <CardTitle>Agenda</CardTitle>
@@ -204,20 +130,22 @@ export default function SchedulePage() {
               Novo Agendamento
             </Button>
           </CardHeader>
-          <CardContent className="flex-1">
-            <Calendar
-                localizer={localizer}
-                events={events}
-                startAccessor="start"
-                endAccessor="end"
-                selectable
-                onSelectEvent={handleSelectEvent}
-                onSelectSlot={handleSelectSlot}
-                messages={messages}
-                culture="pt-BR"
-                defaultView={'month'}
-                style={{ height: '100%' }}
-            />
+          <CardContent>
+            <div style={{ height: '700px' }}>
+                <Calendar
+                    localizer={localizer}
+                    events={events}
+                    startAccessor="start"
+                    endAccessor="end"
+                    selectable
+                    onSelectEvent={handleSelectEvent}
+                    onSelectSlot={handleSelectSlot}
+                    messages={messages}
+                    culture="pt-BR"
+                    defaultView={'month'}
+                    views={['month', 'week', 'day', 'agenda']}
+                />
+            </div>
           </CardContent>
         </Card>
       </main>
