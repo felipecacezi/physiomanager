@@ -122,3 +122,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+.rbc-agenda-table tr {
+    cursor: pointer;
+}
