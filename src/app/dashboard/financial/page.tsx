@@ -3,12 +3,6 @@
 
 import * as React from 'react';
 import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@/components/ui/tabs';
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -192,39 +186,28 @@ export default function FinancialPage() {
 
   return (
     <>
-      <main className="flex flex-1 flex-col p-4 md:p-8">
-        <Tabs defaultValue="receivables" className='flex flex-col flex-1'>
-            <div className="flex items-center justify-between">
-                <TabsList>
-                    <TabsTrigger value="receivables">Contas a Receber</TabsTrigger>
-                    <TabsTrigger value="payables">Contas a Pagar</TabsTrigger>
-                </TabsList>
-                 <Button onClick={handleOpenPayableModalForCreate}>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Nova Despesa
-                </Button>
-            </div>
-            <TabsContent value="receivables" className='flex-1 flex flex-col mt-4'>
-                <DataTable
-                    columns={receivableColumns}
-                    data={receivables}
-                    searchKey="patientName"
-                    searchPlaceholder="Buscar por paciente..."
-                    title="Contas a Receber"
-                    description="Visualize as entradas de atendimentos."
-                />
-            </TabsContent>
-            <TabsContent value="payables" className='flex-1 flex flex-col mt-4'>
-                 <DataTable
-                    columns={payableColumns}
-                    data={payables}
-                    searchKey="supplierName"
-                    searchPlaceholder="Buscar por fornecedor..."
-                    title="Contas a Pagar"
-                    description="Gerencie os pagamentos para fornecedores."
-                />
-            </TabsContent>
-        </Tabs>
+      <main className="flex flex-1 flex-col p-4 md:p-8 gap-8">
+        <DataTable
+            columns={receivableColumns}
+            data={receivables}
+            searchKey="patientName"
+            searchPlaceholder="Buscar por paciente..."
+            title="Contas a Receber"
+            description="Visualize as entradas de atendimentos."
+        />
+        <DataTable
+            columns={payableColumns}
+            data={payables}
+            searchKey="supplierName"
+            searchPlaceholder="Buscar por fornecedor..."
+            title="Contas a Pagar"
+            description="Gerencie os pagamentos para fornecedores."
+        >
+            <Button onClick={handleOpenPayableModalForCreate}>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Nova Despesa
+            </Button>
+        </DataTable>
       </main>
       <PayableDialog
         isOpen={isPayableModalOpen}
