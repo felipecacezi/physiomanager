@@ -14,7 +14,7 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Trash2, Pencil } from 'lucide-react';
+import { PlusCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ScheduleDialog } from '@/components/dashboard/schedule-dialog';
 import { appointments as initialAppointments, type Appointment } from './data';
@@ -50,15 +50,92 @@ const messages = {
   showMore: (total: number) => `+ Ver mais (${total})`,
 };
 
+function CalendarStyles() {
+    return (
+      <style>{`
+        .rbc-calendar {
+            --rbc-height: 700px;
+        }
+
+        .rbc-toolbar {
+            --tw-mb: 1rem;
+            margin-bottom: var(--tw-mb);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .rbc-toolbar-label {
+            font-size: 1.25rem;
+            line-height: 1.75rem;
+            font-weight: 700;
+        }
+
+        .rbc-btn-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .rbc-btn-group button {
+            border-radius: 0.375rem;
+            border-width: 1px;
+            background-color: hsl(var(--card));
+            padding-left: 0.75rem;
+            padding-right: 0.75rem;
+            padding-top: 0.375rem;
+            padding-bottom: 0.375rem;
+            font-size: 0.875rem;
+            line-height: 1.25rem;
+            font-weight: 500;
+            color: hsl(var(--card-foreground));
+            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms;
+        }
+        
+        .rbc-btn-group button:hover {
+            background-color: hsl(var(--muted));
+        }
+
+        .rbc-btn-group button.rbc-active {
+            color: hsl(var(--primary-foreground));
+            background-color: hsl(var(--primary));
+        }
+
+        .rbc-btn-group button.rbc-active:hover {
+            background-color: hsl(var(--primary) / 0.9);
+        }
+
+        .rbc-event {
+            border-radius: 0.375rem;
+            background-color: hsl(var(--primary));
+            padding: 0.25rem;
+            font-size: 0.75rem;
+            line-height: 1rem;
+            color: hsl(var(--primary-foreground));
+        }
+
+        .rbc-day-bg.rbc-today {
+            background-color: hsl(var(--accent) / 0.3);
+        }
+      `}</style>
+    );
+}
+
 export default function SchedulePage() {
   const [appointments, setAppointments] = React.useState<Appointment[]>(initialAppointments);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [selectedAppointment, setSelectedAppointment] = React.useState<Appointment | null>(null);
   const { toast } = useToast();
 
-  const handleSelectEvent = (event: Appointment) => {
-    setSelectedAppointment(event);
-    setIsModalOpen(true);
+  const handleSelectEvent = (event: any) => {
+    // The event passed by react-big-calendar has more properties than our Appointment type
+    const appointment = appointments.find(a => a.id === event.id);
+    if(appointment) {
+        setSelectedAppointment(appointment);
+        setIsModalOpen(true);
+    }
   };
 
   const handleSelectSlot = ({ start, end }: { start: Date, end: Date }) => {
@@ -70,7 +147,7 @@ export default function SchedulePage() {
     if (selectedAppointment) {
       // Edit existing appointment
       const updatedList = appointments.map((appt) =>
-        appt.id === selectedAppointment.id ? { ...appt, ...data } : appt
+        appt.id === selectedAppointment.id ? { ...selectedAppointment, ...data } : appt
       );
       setAppointments(updatedList);
       toast({
@@ -114,8 +191,9 @@ export default function SchedulePage() {
 
   return (
     <>
+      <CalendarStyles />
       <main className="flex flex-1 flex-col p-4 md:p-8">
-        <Card>
+        <Card className="h-full flex flex-col">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
                 <CardTitle>Agenda</CardTitle>
@@ -126,7 +204,7 @@ export default function SchedulePage() {
               Novo Agendamento
             </Button>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex-1">
             <Calendar
                 localizer={localizer}
                 events={events}
@@ -138,6 +216,7 @@ export default function SchedulePage() {
                 messages={messages}
                 culture="pt-BR"
                 defaultView={Views.MONTH}
+                style={{ height: '100%' }}
             />
           </CardContent>
         </Card>
