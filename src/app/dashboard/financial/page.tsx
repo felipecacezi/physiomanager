@@ -19,7 +19,9 @@ import { PayableDialog } from '@/components/dashboard/payable-dialog';
 import { ReceivableDialog } from '@/components/dashboard/receivable-dialog';
 import { DataTable, type DataTableColumn } from '@/components/dashboard/data-table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { patients } from '../patients/data';
+import { procedures } from '../procedures/data';
+import { ReceivableCreateDialog } from '@/components/dashboard/receivable-create-dialog';
 
 export default function FinancialPage() {
   const [payables, setPayables] = React.useState<Payable[]>(initialPayables);
@@ -27,6 +29,8 @@ export default function FinancialPage() {
 
   const [isPayableModalOpen, setIsPayableModalOpen] = React.useState(false);
   const [isReceivableModalOpen, setIsReceivableModalOpen] = React.useState(false);
+  const [isReceivableCreateModalOpen, setIsReceivableCreateModalOpen] = React.useState(false);
+
 
   const [selectedPayable, setSelectedPayable] = React.useState<Payable | null>(null);
   const [selectedReceivable, setSelectedReceivable] = React.useState<Receivable | null>(null);
@@ -52,7 +56,7 @@ export default function FinancialPage() {
       setPayables(updatedList);
        toast({ title: "Conta a Pagar Atualizada" });
     } else {
-      const newPayable: Payable = { id: (payables.length + 1).toString(), ...data };
+      const newPayable: Payable = { id: `p${payables.length + 1}`, ...data };
       setPayables([newPayable, ...payables]);
       toast({ title: "Conta a Pagar Adicionada" });
     }
@@ -65,6 +69,11 @@ export default function FinancialPage() {
   };
 
   // Receivable Handlers
+  const handleOpenReceivableModalForCreate = () => {
+    setSelectedReceivable(null);
+    setIsReceivableCreateModalOpen(true);
+  };
+
   const handleOpenReceivableModalForEdit = (receivable: Receivable) => {
     setSelectedReceivable(receivable);
     setIsReceivableModalOpen(true);
@@ -79,6 +88,17 @@ export default function FinancialPage() {
         toast({ title: "Conta a Receber Atualizada" });
     }
     setIsReceivableModalOpen(false);
+  };
+
+  const handleCreateReceivable = (data: Omit<Receivable, 'id' | 'appointmentId'>) => {
+    const newReceivable: Receivable = {
+      id: `r${receivables.length + 1}`,
+      appointmentId: `manual-${receivables.length + 1}`,
+      ...data
+    };
+    setReceivables([newReceivable, ...receivables]);
+    toast({ title: "Conta a Receber Adicionada" });
+    setIsReceivableCreateModalOpen(false);
   };
 
   const receivableColumns: DataTableColumn<Receivable>[] = [
@@ -208,7 +228,12 @@ export default function FinancialPage() {
                     searchPlaceholder="Buscar por paciente..."
                     title="Contas a Receber"
                     description="Visualize as entradas de atendimentos."
-                />
+                >
+                    <Button onClick={handleOpenReceivableModalForCreate}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Novo Recebimento
+                    </Button>
+                </DataTable>
             </TabsContent>
             <TabsContent value="payables" className="flex-1">
                 <DataTable
@@ -240,6 +265,15 @@ export default function FinancialPage() {
         receivable={selectedReceivable}
         onSave={handleSaveReceivable}
       />
+      <ReceivableCreateDialog
+        isOpen={isReceivableCreateModalOpen}
+        onOpenChange={setIsReceivableCreateModalOpen}
+        onSave={handleCreateReceivable}
+        patients={patients}
+        procedures={procedures}
+      />
     </>
   );
 }
+
+    
