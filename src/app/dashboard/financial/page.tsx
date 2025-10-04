@@ -222,7 +222,7 @@ export default function FinancialPage() {
   return (
     <>
       <main className="flex flex-1 flex-col p-4 md:p-8">
-        <Tabs defaultValue="receivables">
+        <Tabs defaultValue="receivables" className='flex flex-col flex-1'>
             <div className="flex items-center justify-between">
                 <TabsList>
                     <TabsTrigger value="receivables">Contas a Receber</TabsTrigger>
@@ -233,8 +233,8 @@ export default function FinancialPage() {
                     Nova Despesa
                 </Button>
             </div>
-            <TabsContent value="receivables">
-                <Card>
+            <TabsContent value="receivables" className='flex-1 flex flex-col'>
+                <Card className='flex flex-1 flex-col'>
                     <CardHeader>
                         <CardTitle>Contas a Receber</CardTitle>
                         <CardDescription>Visualize as entradas de atendimentos.</CardDescription>
@@ -252,8 +252,8 @@ export default function FinancialPage() {
                            />
                        </div>
                     </CardHeader>
-                    <CardContent className="p-0">
-                        <ScrollArea>
+                    <CardContent className="flex flex-1 flex-col p-0">
+                        <ScrollArea className='flex-1'>
                             <Table>
                                 <TableHeader>
                                     <TableRow>
@@ -291,8 +291,8 @@ export default function FinancialPage() {
                     </CardContent>
                 </Card>
             </TabsContent>
-            <TabsContent value="payables">
-                 <Card>
+            <TabsContent value="payables" className='flex-1 flex flex-col'>
+                 <Card className='flex flex-1 flex-col'>
                     <CardHeader>
                         <CardTitle>Contas a Pagar</CardTitle>
                         <CardDescription>Gerencie os pagamentos para fornecedores.</CardDescription>
@@ -310,8 +310,8 @@ export default function FinancialPage() {
                            />
                        </div>
                     </CardHeader>
-                    <CardContent className="p-0">
-                        <ScrollArea>
+                    <CardContent className="flex flex-1 flex-col p-0">
+                        <ScrollArea className='flex-1'>
                             <Table>
                                 <TableHeader>
                                     <TableRow>
@@ -386,3 +386,5 @@ export default function FinancialPage() {
     </>
   );
 }
+
+    
