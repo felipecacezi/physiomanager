@@ -98,16 +98,36 @@ export function DataTable<T>({
         if (item === 'ellipsis' && lastItem === 'ellipsis') continue;
         if (
             typeof item === 'number' && typeof lastItem === 'number' &&
-            item - lastItem > 1
+            item - lastItem > 1 &&
+            !items.slice(index-2, index+2).includes(item-1) && 
+            !items.slice(index-2, index+2).includes(item+1)
         ) {
-            for(let i = lastItem + 1; i < item; i++) {
-                if(!uniqueItems.includes(i)) uniqueItems.push(i);
-            }
+             uniqueItems.push('ellipsis');
         }
         if(!uniqueItems.includes(item)) uniqueItems.push(item);
         lastItem = item;
     }
-    return uniqueItems;
+    
+    // Final cleanup of ellipses
+    const cleanedItems: (number | 'ellipsis')[] = [];
+    for(let i=0; i<uniqueItems.length; i++) {
+        if(uniqueItems[i] === 'ellipsis' && uniqueItems[i-1] === 'ellipsis') continue;
+        if(
+            i > 1 && 
+            uniqueItems[i-1] === 'ellipsis' && 
+            typeof uniqueItems[i] === 'number' &&
+            typeof uniqueItems[i-2] === 'number' &&
+            uniqueItems[i] === uniqueItems[i-2]! + 2
+        ) {
+            cleanedItems.splice(cleanedItems.length - 1, 1, uniqueItems[i-2]! + 1);
+        }
+        cleanedItems.push(uniqueItems[i]);
+    }
+
+
+    return cleanedItems.filter((item, index, self) => 
+      item !== 'ellipsis' || (item === 'ellipsis' && self[index - 1] !== 'ellipsis')
+    );
   };
 
   return (
