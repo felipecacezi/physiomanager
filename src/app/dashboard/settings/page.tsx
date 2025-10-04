@@ -19,6 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { useToast } from "@/hooks/use-toast";
 import Image from 'next/image';
 import { Upload } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const profileFormSchema = z.object({
   clinicName: z.string().min(2, {
@@ -138,8 +139,13 @@ export default function SettingsPage() {
                     <p className="text-muted-foreground">Gerencie as informações da sua clínica e sua conta.</p>
                 </div>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-2">
+            <Tabs defaultValue="profile" className="flex flex-1 flex-col">
+                <TabsList className="grid w-full max-w-lg grid-cols-3">
+                    <TabsTrigger value="profile">Perfil da Clínica</TabsTrigger>
+                    <TabsTrigger value="appearance">Aparência</TabsTrigger>
+                    <TabsTrigger value="security">Segurança</TabsTrigger>
+                </TabsList>
+                <TabsContent value="profile" className="mt-6">
                     <Card>
                         <CardHeader>
                             <CardTitle>Perfil da Clínica</CardTitle>
@@ -263,8 +269,8 @@ export default function SettingsPage() {
                             </Form>
                         </CardContent>
                     </Card>
-                </div>
-                <div className="lg:col-span-1 space-y-8">
+                </TabsContent>
+                <TabsContent value="appearance" className="mt-6">
                     <Card>
                         <CardHeader>
                             <CardTitle>Logo da Clínica</CardTitle>
@@ -285,7 +291,7 @@ export default function SettingsPage() {
                                 )}
                                 <Input
                                     type="file"
-                                    ref={fileInputRef}
+                                    ref={fileInputInputRef}
                                     className="hidden"
                                     accept="image/png, image/jpeg, image/svg+xml"
                                     onChange={handleLogoChange}
@@ -305,6 +311,8 @@ export default function SettingsPage() {
                             <Button onClick={handleLogoSubmit}>Salvar Logo</Button>
                         </CardContent>
                     </Card>
+                </TabsContent>
+                <TabsContent value="security" className="mt-6">
                     <Card>
                         <CardHeader>
                             <CardTitle>Alterar Senha</CardTitle>
@@ -359,8 +367,8 @@ export default function SettingsPage() {
                             </Form>
                         </CardContent>
                     </Card>
-                </div>
-            </div>
+                </TabsContent>
+            </Tabs>
         </main>
     )
 }
