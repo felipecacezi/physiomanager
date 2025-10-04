@@ -46,7 +46,7 @@ interface DataTableProps<T> {
   children?: React.ReactNode;
 }
 
-const ITEMS_PER_PAGE = 14;
+const ITEMS_PER_PAGE = 13;
 
 export function DataTable<T>({
   columns,
@@ -71,7 +71,7 @@ export function DataTable<T>({
     });
   }, [data, searchQuery, searchKey]);
 
-  const totalPages = Math.ceil(filteredData.length / ITEMS_PER_PAGE);
+  const totalPages = Math.ceil(data.length / ITEMS_PER_PAGE);
   const paginatedData = React.useMemo(() => {
     const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
     return filteredData.slice(startIndex, startIndex + ITEMS_PER_PAGE);
