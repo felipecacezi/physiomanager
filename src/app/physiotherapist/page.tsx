@@ -53,10 +53,10 @@ type CalendarEvent = Appointment & {
     commissionValue: number;
 }
 
-const CustomEvent = ({ event }: EventProps<CalendarEvent>) => (
-    <div className='text-xs p-1'>
-      <p><strong>{format(event.start, 'HH:mm')}</strong> - {event.patientName}</p>
-      <p className='font-bold mt-1'>{event.commissionValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
+const CustomAgendaEvent = ({ event }: EventProps<CalendarEvent>) => (
+    <div className='flex items-center justify-between w-full'>
+        <span>{event.patientName} ({event.procedureName})</span>
+        <span className='font-bold text-primary'>{event.commissionValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
     </div>
   );
 
@@ -91,18 +91,6 @@ export default function PhysiotherapistSchedulePage() {
     });
   }, [appointments, loggedInPhysio]);
 
-  const eventPropGetter = React.useCallback(
-    (event: CalendarEvent) => ({
-      style: {
-        backgroundColor: event.physiotherapistColor,
-        borderColor: event.physiotherapistColor,
-        color: '#fff',
-        borderRadius: '5px',
-      },
-    }),
-    []
-  );
-
   return (
       <main className="flex flex-1 flex-col p-4 md:p-8">
         <Card className="flex flex-1 flex-col">
@@ -121,18 +109,17 @@ export default function PhysiotherapistSchedulePage() {
                     endAccessor="end"
                     messages={messages}
                     culture="pt-BR"
-                    defaultView={'week'}
-                    views={['week', 'day']}
-                    eventPropGetter={eventPropGetter}
+                    defaultView={'agenda'}
+                    views={['agenda']}
                     components={{
-                        event: CustomEvent,
+                        agenda: {
+                            event: CustomAgendaEvent,
+                        },
                     }}
                     formats={{
-                        dayHeaderFormat: (date, culture, localizer) =>
-                            localizer ? localizer.format(date, 'dddd, dd/MM', culture) : '',
-                        dayRangeHeaderFormat: ({ start, end }, culture, localizer) =>
+                        agendaHeaderFormat: ({ start, end }, culture, localizer) =>
                             localizer 
-                            ? `${localizer.format(start, 'dd/MM', culture)} - ${localizer.format(end, 'dd/MM', culture)}`
+                            ? `${localizer.format(start, 'dd/MM/yyyy', culture)} – ${localizer.format(end, 'dd/MM/yyyy', culture)}`
                             : '',
                     }}
                 />
