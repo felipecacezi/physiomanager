@@ -60,7 +60,14 @@ const CustomEvent = ({ event }: EventProps<CalendarEvent>) => (
     <div className='text-xs'>
       <strong>{format(event.start, 'HH:mm')}</strong> - {event.patientName}
     </div>
-  );
+);
+  
+const CustomAgendaEvent = ({ event }: EventProps<CalendarEvent>) => (
+    <span>
+        <strong>{event.title}</strong>
+        <p>{event.physiotherapistName}</p>
+    </span>
+);
 
 export default function SchedulePage() {
   const [appointments, setAppointments] = React.useState<Appointment[]>(initialAppointments);
@@ -166,6 +173,9 @@ export default function SchedulePage() {
                     eventPropGetter={eventPropGetter}
                     components={{
                         event: CustomEvent,
+                        agenda: {
+                            event: CustomAgendaEvent,
+                        }
                     }}
                 />
             </div>
