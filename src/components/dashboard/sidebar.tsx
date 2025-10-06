@@ -14,6 +14,7 @@ import {
   ClipboardList,
   Truck,
   BookUser,
+  BedDouble,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -48,6 +49,11 @@ const menuItems = [
     href: "/dashboard/physiotherapists",
     label: "Fisioterapeutas",
     icon: HeartPulse,
+  },
+  {
+    href: "/dashboard/rooms",
+    label: "Salas",
+    icon: BedDouble,
   },
   {
     href: "/dashboard/agreements",
