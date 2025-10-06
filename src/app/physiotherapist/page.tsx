@@ -66,16 +66,19 @@ export default function PhysiotherapistSchedulePage() {
   const loggedInPhysio = physiotherapists.find(p => p.id === loggedInPhysioId);
 
   const appointments = React.useMemo(() => {
+    if (!loggedInPhysioId) return [];
     return initialAppointments.filter(a => a.physiotherapistId === loggedInPhysioId);
   }, [loggedInPhysioId]);
 
 
   const events: CalendarEvent[] = React.useMemo(() => {
+    if (!loggedInPhysio) return [];
+
     return appointments.map(appt => {
         const procedure = procedures.find(p => p.id === appt.procedureId);
         const procedurePrice = procedure?.price || 0;
-        const commission = loggedInPhysio?.commission || 0;
-        const commissionValue = procedurePrice * (commission / 100);
+        const commissionPercentage = loggedInPhysio.commission || 0;
+        const commissionValue = procedurePrice * (commissionPercentage / 100);
 
         return {
             ...appt,
