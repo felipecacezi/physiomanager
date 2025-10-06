@@ -16,6 +16,9 @@ import {
 import { appointments as initialAppointments, type Appointment } from '../dashboard/schedule/data';
 import { physiotherapists } from '../dashboard/physiotherapists/data';
 import { procedures } from '../dashboard/procedures/data';
+import { PhysioScheduleDialog } from '@/components/physiotherapist/physio-schedule-dialog';
+import { useToast } from '@/hooks/use-toast';
+import { Badge } from '@/components/ui/badge';
 
 const locales = {
   'pt-BR': ptBR,
@@ -53,6 +56,14 @@ type CalendarEvent = Appointment & {
     commissionValue: number;
 }
 
+const getStatusVariant = (status: 'scheduled' | 'completed' | 'canceled'): 'secondary' | 'default' | 'destructive' => {
+    switch (status) {
+        case 'completed': return 'default';
+        case 'canceled': return 'destructive';
+        case 'scheduled': return 'secondary';
+    }
+}
+
 const CustomAgendaEvent = ({ event }: EventProps<CalendarEvent>) => (
     <div className='flex items-center justify-between w-full gap-4'>
         <div className="flex items-center gap-2">
@@ -61,6 +72,9 @@ const CustomAgendaEvent = ({ event }: EventProps<CalendarEvent>) => (
                 style={{ backgroundColor: event.physiotherapistColor }}
             />
             <span>{event.patientName} ({event.procedureName})</span>
+            <Badge variant={getStatusVariant(event.status)} className="text-xs">
+                {event.status === 'completed' ? 'Realizado' : event.status === 'canceled' ? 'Cancelado' : 'Agendado'}
+            </Badge>
         </div>
         <span className='font-bold text-foreground'>{event.commissionValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
     </div>
@@ -71,10 +85,36 @@ export default function PhysiotherapistSchedulePage() {
   const loggedInPhysioId = '1'; 
   const loggedInPhysio = physiotherapists.find(p => p.id === loggedInPhysioId);
 
-  const appointments = React.useMemo(() => {
-    if (!loggedInPhysioId) return [];
-    return initialAppointments.filter(a => a.physiotherapistId === loggedInPhysioId);
-  }, [loggedInPhysioId]);
+  const [appointments, setAppointments] = React.useState<Appointment[]>(
+    initialAppointments.filter(a => a.physiotherapistId === loggedInPhysioId)
+  );
+
+  const [isModalOpen, setIsModalOpen] = React.useState(false);
+  const [selectedAppointment, setSelectedAppointment] = React.useState<Appointment | null>(null);
+  const { toast } = useToast();
+
+  const handleSelectEvent = (event: CalendarEvent) => {
+    const appointment = appointments.find(a => a.id === event.id);
+    if(appointment) {
+        setSelectedAppointment(appointment);
+        setIsModalOpen(true);
+    }
+  };
+
+  const handleSaveAppointment = (data: Partial<Omit<Appointment, 'id'>>) => {
+    if (selectedAppointment) {
+      const updatedList = appointments.map((appt) =>
+        appt.id === selectedAppointment.id ? { ...appt, ...data } : appt
+      );
+      setAppointments(updatedList);
+      toast({
+        title: 'Agendamento Atualizado',
+        description: `O status do agendamento foi atualizado.`,
+      });
+    }
+    setIsModalOpen(false);
+    setSelectedAppointment(null);
+  };
 
 
   const events: CalendarEvent[] = React.useMemo(() => {
@@ -99,7 +139,12 @@ export default function PhysiotherapistSchedulePage() {
   
   const dayColorMap = React.useMemo(() => {
     const map = new Map<string, string>();
-    const uniqueDays = Array.from(new Set(events.map(event => startOfDay(event.start).toISOString()))).sort();
+    if (!events.length) return map;
+
+    const sortedEvents = [...events].sort((a,b) => a.start.getTime() - b.start.getTime());
+
+    const uniqueDays = Array.from(new Set(sortedEvents.map(event => startOfDay(event.start).toISOString())));
+    
     const colors = ['hsl(var(--card))', 'hsl(var(--muted))'];
     uniqueDays.forEach((day, index) => {
       map.set(day, colors[index % 2]);
@@ -125,41 +170,51 @@ export default function PhysiotherapistSchedulePage() {
   );
 
   return (
-      <main className="flex flex-1 flex-col p-4 md:p-8">
-        <Card className="flex flex-1 flex-col">
-          <CardHeader>
-            <div>
-                <CardTitle>Minha Agenda</CardTitle>
-                <CardDescription>Visualize seus agendamentos e comissões.</CardDescription>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div style={{ height: '75vh' }}>
-                <Calendar<CalendarEvent>
-                    localizer={localizer}
-                    events={events}
-                    startAccessor="start"
-                    endAccessor="end"
-                    messages={messages}
-                    culture="pt-BR"
-                    defaultView={Views.AGENDA}
-                    views={[Views.AGENDA]}
-                    eventPropGetter={eventPropGetter}
-                    components={{
-                        agenda: {
-                            event: CustomAgendaEvent,
-                        },
-                    }}
-                    formats={{
-                        agendaHeaderFormat: ({ start, end }, culture, localizer) =>
-                            localizer 
-                            ? `${localizer.format(start, 'dd/MM/yyyy', culture)} – ${localizer.format(end, 'dd/MM/yyyy', culture)}`
-                            : '',
-                    }}
-                />
-            </div>
-          </CardContent>
-        </Card>
-      </main>
+      <>
+        <main className="flex flex-1 flex-col p-4 md:p-8">
+            <Card className="flex flex-1 flex-col">
+            <CardHeader>
+                <div>
+                    <CardTitle>Minha Agenda</CardTitle>
+                    <CardDescription>Visualize seus agendamentos e comissões.</CardDescription>
+                </div>
+            </CardHeader>
+            <CardContent>
+                <div style={{ height: '75vh' }}>
+                    <Calendar<CalendarEvent>
+                        localizer={localizer}
+                        events={events}
+                        startAccessor="start"
+                        endAccessor="end"
+                        messages={messages}
+                        culture="pt-BR"
+                        defaultView={Views.AGENDA}
+                        views={[Views.AGENDA]}
+                        eventPropGetter={eventPropGetter}
+                        onSelectEvent={handleSelectEvent}
+                        selectable
+                        components={{
+                            agenda: {
+                                event: CustomAgendaEvent,
+                            },
+                        }}
+                        formats={{
+                            agendaHeaderFormat: ({ start, end }, culture, localizer) =>
+                                localizer 
+                                ? `${localizer.format(start, 'dd/MM/yyyy', culture)} – ${localizer.format(end, 'dd/MM/yyyy', culture)}`
+                                : '',
+                        }}
+                    />
+                </div>
+            </CardContent>
+            </Card>
+        </main>
+        <PhysioScheduleDialog
+            isOpen={isModalOpen}
+            onOpenChange={setIsModalOpen}
+            appointment={selectedAppointment}
+            onSave={handleSaveAppointment}
+        />
+      </>
   );
 }
