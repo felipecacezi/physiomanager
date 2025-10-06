@@ -1,5 +1,5 @@
 
-import { addHours, set } from 'date-fns';
+import { addHours, set, addYears } from 'date-fns';
 import { patients } from '../patients/data';
 import { physiotherapists } from '../physiotherapists/data';
 import { procedures } from '../procedures/data';
@@ -26,8 +26,9 @@ const appointments: Appointment[] = [];
 const getItem = <T>(arr: T[], index: number): T => arr[index % arr.length];
 
 const today = new Date();
-const year = today.getFullYear();
-const month = today.getMonth();
+const nextYearDate = addYears(today, 1); // Generate data for next year
+const year = nextYearDate.getFullYear();
+const month = nextYearDate.getMonth();
 const daysInMonth = new Date(year, month + 1, 0).getDate();
 let appointmentId = 1;
 
