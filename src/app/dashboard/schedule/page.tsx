@@ -135,8 +135,8 @@ export default function SchedulePage() {
   const eventPropGetter = React.useCallback(
     (event: CalendarEvent) => ({
       style: {
-        backgroundColor: event.physiotherapistColor,
-        borderColor: event.physiotherapistColor,
+        backgroundColor: 'hsl(var(--primary))',
+        borderColor: 'hsl(var(--primary))',
       },
     }),
     []
