@@ -32,12 +32,14 @@ import type { Appointment, AppointmentStatus } from '@/app/dashboard/schedule/da
 import type { Patient } from '@/app/dashboard/patients/data';
 import type { Physiotherapist } from '@/app/dashboard/physiotherapists/data';
 import type { Procedure } from '@/app/dashboard/procedures/data';
+import type { Room } from '@/app/dashboard/rooms/data';
 import React, { useEffect } from 'react';
 
 const formSchema = z.object({
   patientId: z.string({ required_error: 'Selecione o paciente.' }),
   physiotherapistId: z.string({ required_error: 'Selecione o fisioterapeuta.' }),
   procedureId: z.string({ required_error: 'Selecione o procedimento.' }),
+  roomId: z.string({ required_error: 'Selecione a sala.' }),
   date: z.date({ required_error: 'Selecione a data.' }),
   time: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, { message: 'Hora inválida.'}),
   status: z.enum(['scheduled', 'completed', 'canceled', 'waiting', 'missed', 'unconfirmed']),
@@ -60,16 +62,18 @@ interface ScheduleFormProps {
   patients: Patient[];
   physiotherapists: Physiotherapist[];
   procedures: Procedure[];
+  rooms: Room[];
   children: React.ReactNode;
 }
 
-export function ScheduleForm({ onSubmit, appointment, patients, physiotherapists, procedures, children }: ScheduleFormProps) {
+export function ScheduleForm({ onSubmit, appointment, patients, physiotherapists, procedures, rooms, children }: ScheduleFormProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       patientId: '',
       physiotherapistId: '',
       procedureId: '',
+      roomId: '',
       date: new Date(),
       time: format(new Date(), 'HH:mm'),
       status: 'scheduled',
@@ -84,6 +88,7 @@ export function ScheduleForm({ onSubmit, appointment, patients, physiotherapists
         patientId: appointment.patientId,
         physiotherapistId: appointment.physiotherapistId,
         procedureId: appointment.procedureId,
+        roomId: appointment.roomId,
         date: startDate,
         time: format(startDate, 'HH:mm'),
         status: appointment.status,
@@ -94,6 +99,7 @@ export function ScheduleForm({ onSubmit, appointment, patients, physiotherapists
             patientId: '',
             physiotherapistId: '',
             procedureId: '',
+            roomId: '',
             date: new Date(),
             time: format(new Date(), 'HH:mm'),
             status: 'scheduled',
@@ -106,8 +112,9 @@ export function ScheduleForm({ onSubmit, appointment, patients, physiotherapists
     const patient = patients.find(p => p.id === values.patientId);
     const physio = physiotherapists.find(p => p.id === values.physiotherapistId);
     const procedure = procedures.find(p => p.id === values.procedureId);
+    const room = rooms.find(r => r.id === values.roomId);
 
-    if (!patient || !physio || !procedure) return;
+    if (!patient || !physio || !procedure || !room) return;
 
     const [hours, minutes] = values.time.split(':').map(Number);
     const start = new Date(values.date);
@@ -124,6 +131,8 @@ export function ScheduleForm({ onSubmit, appointment, patients, physiotherapists
       physiotherapistColor: physio.color,
       procedureId: values.procedureId,
       procedureName: procedure.name,
+      roomId: values.roomId,
+      roomName: room.name,
       start: start.toISOString(),
       end: end.toISOString(),
       status: values.status,
@@ -170,24 +179,44 @@ export function ScheduleForm({ onSubmit, appointment, patients, physiotherapists
             </FormItem>
           )}
         />
-        <FormField
-          control={form.control}
-          name="procedureId"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Procedimento</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <FormControl>
-                  <SelectTrigger><SelectValue placeholder="Selecione o procedimento" /></SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {procedures.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <div className="grid grid-cols-2 gap-4">
+            <FormField
+            control={form.control}
+            name="procedureId"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Procedimento</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                    <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                    {procedures.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                    </SelectContent>
+                </Select>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+            <FormField
+            control={form.control}
+            name="roomId"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Sala</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                    <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                    {rooms.map((r) => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)}
+                    </SelectContent>
+                </Select>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+        </div>
         <div className="grid grid-cols-2 gap-4">
             <FormField
             control={form.control}
@@ -284,5 +313,3 @@ export function ScheduleForm({ onSubmit, appointment, patients, physiotherapists
     </Form>
   );
 }
-
-    

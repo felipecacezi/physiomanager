@@ -15,6 +15,7 @@ import type { Appointment } from '@/app/dashboard/schedule/data';
 import type { Patient } from '@/app/dashboard/patients/data';
 import type { Physiotherapist } from '@/app/dashboard/physiotherapists/data';
 import type { Procedure } from '@/app/dashboard/procedures/data';
+import type { Room } from '@/app/dashboard/rooms/data';
 
 interface ScheduleDialogProps {
   isOpen: boolean;
@@ -25,6 +26,7 @@ interface ScheduleDialogProps {
   patients: Patient[];
   physiotherapists: Physiotherapist[];
   procedures: Procedure[];
+  rooms: Room[];
 }
 
 export function ScheduleDialog({ 
@@ -36,6 +38,7 @@ export function ScheduleDialog({
     patients,
     physiotherapists,
     procedures,
+    rooms,
 }: ScheduleDialogProps) {
   
   const handleFormSubmit = (data: Omit<Appointment, 'id'>) => {
@@ -60,6 +63,7 @@ export function ScheduleDialog({
             patients={patients}
             physiotherapists={physiotherapists}
             procedures={procedures}
+            rooms={rooms}
         >
             <DialogFooter className="pt-4">
                 {appointment && (
