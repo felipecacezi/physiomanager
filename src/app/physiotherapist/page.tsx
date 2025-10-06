@@ -54,8 +54,14 @@ type CalendarEvent = Appointment & {
 }
 
 const CustomAgendaEvent = ({ event }: EventProps<CalendarEvent>) => (
-    <div className='flex items-center justify-between w-full'>
-        <span>{event.patientName} ({event.procedureName})</span>
+    <div className='flex items-center justify-between w-full gap-4'>
+        <div className="flex items-center gap-2">
+            <div 
+                className="w-3 h-3 rounded-full" 
+                style={{ backgroundColor: event.physiotherapistColor }}
+            />
+            <span>{event.patientName} ({event.procedureName})</span>
+        </div>
         <span className='font-bold text-primary'>{event.commissionValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
     </div>
   );
@@ -91,6 +97,16 @@ export default function PhysiotherapistSchedulePage() {
     });
   }, [appointments, loggedInPhysio]);
 
+  const eventPropGetter = React.useCallback(
+    (event: CalendarEvent) => ({
+      style: {
+        backgroundColor: event.physiotherapistColor,
+        borderColor: event.physiotherapistColor,
+      },
+    }),
+    []
+  );
+
   return (
       <main className="flex flex-1 flex-col p-4 md:p-8">
         <Card className="flex flex-1 flex-col">
@@ -111,6 +127,7 @@ export default function PhysiotherapistSchedulePage() {
                     culture="pt-BR"
                     defaultView={'agenda'}
                     views={['agenda']}
+                    eventPropGetter={eventPropGetter}
                     components={{
                         agenda: {
                             event: CustomAgendaEvent,
