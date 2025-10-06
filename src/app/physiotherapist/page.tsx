@@ -103,7 +103,21 @@ export default function PhysiotherapistSchedulePage() {
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [selectedAppointment, setSelectedAppointment] = React.useState<Appointment | null>(null);
   const { toast } = useToast();
-  const [agendaDate, setAgendaDate] = React.useState(new Date());
+  
+  const firstAppointmentDate = React.useMemo(() => {
+    if (appointments.length > 0) {
+      const sortedAppointments = [...appointments].sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+      return new Date(sortedAppointments[0].start);
+    }
+    return new Date();
+  }, [appointments]);
+
+  const [agendaDate, setAgendaDate] = React.useState(firstAppointmentDate);
+  
+  React.useEffect(() => {
+    setAgendaDate(firstAppointmentDate);
+  }, [firstAppointmentDate]);
+
 
   const handleSelectEvent = (event: CalendarEvent) => {
     const appointment = appointments.find(a => a.id === event.id);
