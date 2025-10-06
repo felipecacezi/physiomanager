@@ -92,6 +92,7 @@ export default function PhysiotherapistSchedulePage() {
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [selectedAppointment, setSelectedAppointment] = React.useState<Appointment | null>(null);
   const { toast } = useToast();
+  const [agendaDate, setAgendaDate] = React.useState(new Date());
 
   const handleSelectEvent = (event: CalendarEvent) => {
     const appointment = appointments.find(a => a.id === event.id);
@@ -168,6 +169,10 @@ export default function PhysiotherapistSchedulePage() {
     },
     [dayColorMap]
   );
+  
+  const handleNavigate = (newDate: Date) => {
+    setAgendaDate(newDate);
+  };
 
   return (
       <>
@@ -190,7 +195,8 @@ export default function PhysiotherapistSchedulePage() {
                         culture="pt-BR"
                         defaultView={Views.AGENDA}
                         views={[Views.AGENDA]}
-                        date={new Date()}
+                        date={agendaDate}
+                        onNavigate={handleNavigate}
                         length={1}
                         eventPropGetter={eventPropGetter}
                         onSelectEvent={handleSelectEvent}
