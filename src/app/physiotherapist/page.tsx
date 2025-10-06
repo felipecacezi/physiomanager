@@ -190,6 +190,8 @@ export default function PhysiotherapistSchedulePage() {
                         culture="pt-BR"
                         defaultView={Views.AGENDA}
                         views={[Views.AGENDA]}
+                        date={new Date()}
+                        length={1}
                         eventPropGetter={eventPropGetter}
                         onSelectEvent={handleSelectEvent}
                         selectable
