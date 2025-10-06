@@ -8,7 +8,6 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
-  CardFooter,
 } from '@/components/ui/card';
 import {
     Table,
@@ -134,6 +133,7 @@ export default function PhysiotherapistAgendaPage() {
                     <TableHead>Paciente</TableHead>
                     <TableHead>Tratamento</TableHead>
                     <TableHead className="w-[180px]">Status</TableHead>
+                    <TableHead className="w-[120px] text-right">Valor Total</TableHead>
                     <TableHead className="w-[60px] text-right">%</TableHead>
                     <TableHead className="w-[100px] text-right">R$</TableHead>
                     </TableRow>
@@ -142,6 +142,8 @@ export default function PhysiotherapistAgendaPage() {
                     {dailyAppointments.length > 0 ? (
                         dailyAppointments.map(appt => {
                             const commission = getCommission(appt);
+                            const procedure = procedures.find(p => p.id === appt.procedureId);
+                            const procedurePrice = procedure?.price || 0;
                             return (
                                 <TableRow key={appt.id} className={cn(statusMap[appt.status].colorClass)}>
                                     <TableCell className="font-medium">
@@ -167,6 +169,9 @@ export default function PhysiotherapistAgendaPage() {
                                         </Select>
                                     </TableCell>
                                     <TableCell className="text-right">
+                                        {procedurePrice.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                                    </TableCell>
+                                    <TableCell className="text-right">
                                         {commission.value > 0 ? `${commission.percentage.toFixed(0)}%` : '-'}
                                     </TableCell>
                                     <TableCell className="text-right font-medium">
@@ -177,7 +182,7 @@ export default function PhysiotherapistAgendaPage() {
                         })
                     ) : (
                         <TableRow>
-                            <TableCell colSpan={6} className="text-center h-24">
+                            <TableCell colSpan={7} className="text-center h-24">
                                 Nenhum atendimento para esta data.
                             </TableCell>
                         </TableRow>
@@ -186,7 +191,7 @@ export default function PhysiotherapistAgendaPage() {
                  {dailyAppointments.length > 0 && (
                      <TableFooter>
                         <TableRow>
-                            <TableCell colSpan={5} className="font-bold text-right">TOTAL (Atendidos)</TableCell>
+                            <TableCell colSpan={6} className="font-bold text-right">TOTAL (Atendidos)</TableCell>
                             <TableCell className="font-bold text-right text-lg">
                                 {dailyTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                             </TableCell>
