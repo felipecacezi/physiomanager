@@ -85,9 +85,11 @@
 }
 
 .rbc-event {
-    background-color: hsl(var(--primary));
-    border-color: hsl(var(--border));
+    background-color: hsl(var(--primary) / 0.1);
+    border: 1px solid hsl(var(--primary) / 0.2);
     color: hsl(var(--primary-foreground));
+    border-radius: 4px;
+    padding: 2px 5px;
 }
 
 .rbc-event:focus {
@@ -95,7 +97,7 @@
 }
 
 .rbc-today {
-    background-color: hsl(var(--accent));
+    background-color: hsl(var(--accent) / 0.5);
 }
 
 .rbc-toolbar button {
@@ -125,12 +127,20 @@
 
 .rbc-agenda-table tr {
     cursor: pointer;
+    border-bottom: 1px solid hsl(var(--border));
 }
+
+.rbc-agenda-table tr:hover {
+    background-color: hsl(var(--muted)/0.5);
+}
+
 
 .rbc-agenda-table .rbc-agenda-event-cell, 
 .rbc-agenda-table .rbc-agenda-time-cell, 
 .rbc-agenda-table .rbc-agenda-date-cell {
-    border-bottom: 1px solid hsl(var(--border));
+    border: none;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
 }
 
 .rbc-agenda-view table {

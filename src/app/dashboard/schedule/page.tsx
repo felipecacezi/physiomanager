@@ -57,16 +57,19 @@ type CalendarEvent = Appointment & {
 }
 
 const CustomEvent = ({ event }: EventProps<CalendarEvent>) => (
-    <div className='text-xs'>
-      <strong>{format(event.start, 'HH:mm')}</strong> - {event.patientName}
+    <div className='text-xs text-primary-foreground'>
+      <strong className='font-bold'>{format(event.start, 'HH:mm')}</strong> - {event.patientName}
     </div>
 );
   
 const CustomAgendaEvent = ({ event }: EventProps<CalendarEvent>) => (
-    <span>
-        <strong>{event.title}</strong>
-        <p>{event.physiotherapistName}</p>
-    </span>
+    <div className="flex items-center gap-3">
+        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: event.physiotherapistColor }}/>
+        <div className="flex-1">
+            <span className='font-medium'>{event.title}</span>
+            <p className="text-sm text-muted-foreground">{event.physiotherapistName}</p>
+        </div>
+    </div>
 );
 
 export default function SchedulePage() {
@@ -135,8 +138,9 @@ export default function SchedulePage() {
   const eventPropGetter = React.useCallback(
     (event: CalendarEvent) => ({
       style: {
-        backgroundColor: 'hsl(var(--primary))',
-        borderColor: 'hsl(var(--primary))',
+        backgroundColor: 'hsl(var(--primary) / 0.2)',
+        borderLeft: `3px solid ${event.physiotherapistColor}`,
+        color: 'hsl(var(--primary-foreground))',
       },
     }),
     []
