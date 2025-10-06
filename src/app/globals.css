@@ -127,9 +127,13 @@
     cursor: pointer;
 }
 
-.rbc-agenda-table tr.rbc-agenda-date-cell + tr:nth-of-type(odd) td {
-  background-color: hsl(var(--card));
+.rbc-agenda-table .rbc-agenda-event-cell, 
+.rbc-agenda-table .rbc-agenda-time-cell, 
+.rbc-agenda-table .rbc-agenda-date-cell {
+    border-bottom: 1px solid hsl(var(--border));
 }
-.rbc-agenda-table tr.rbc-agenda-date-cell + tr:nth-of-type(even) td {
-  background-color: hsl(var(--muted));
+
+.rbc-agenda-view table {
+    border-collapse: separate;
+    border-spacing: 0;
 }

@@ -2,8 +2,8 @@
 'use client';
 
 import * as React from 'react';
-import { Calendar, dateFnsLocalizer, EventProps } from 'react-big-calendar';
-import { format, parse, startOfWeek, getDay } from 'date-fns';
+import { Calendar, dateFnsLocalizer, EventProps, Views } from 'react-big-calendar';
+import { format, parse, startOfWeek, getDay, startOfDay } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import {
@@ -96,15 +96,32 @@ export default function PhysiotherapistSchedulePage() {
         }
     });
   }, [appointments, loggedInPhysio]);
+  
+  const dayColorMap = React.useMemo(() => {
+    const map = new Map<string, string>();
+    const uniqueDays = Array.from(new Set(events.map(event => startOfDay(event.start).toISOString()))).sort();
+    const colors = ['hsl(var(--card))', 'hsl(var(--muted))'];
+    uniqueDays.forEach((day, index) => {
+      map.set(day, colors[index % 2]);
+    });
+    return map;
+  }, [events]);
 
   const eventPropGetter = React.useCallback(
-    (event: CalendarEvent) => ({
-      style: {
-        backgroundColor: event.physiotherapistColor,
-        borderColor: event.physiotherapistColor,
-      },
-    }),
-    []
+    (event: CalendarEvent, start: Date, end: Date, isSelected: boolean) => {
+      const dayKey = startOfDay(start).toISOString();
+      const backgroundColor = dayColorMap.get(dayKey) || 'transparent';
+
+      return {
+        style: {
+          backgroundColor: isSelected ? 'hsl(var(--primary))' : backgroundColor,
+          color: 'hsl(var(--foreground))',
+          borderColor: 'hsl(var(--border))',
+          padding: '5px 10px',
+        },
+      };
+    },
+    [dayColorMap]
   );
 
   return (
@@ -118,15 +135,15 @@ export default function PhysiotherapistSchedulePage() {
           </CardHeader>
           <CardContent>
             <div style={{ height: '75vh' }}>
-                <Calendar
+                <Calendar<CalendarEvent>
                     localizer={localizer}
                     events={events}
                     startAccessor="start"
                     endAccessor="end"
                     messages={messages}
                     culture="pt-BR"
-                    defaultView={'agenda'}
-                    views={['agenda']}
+                    defaultView={Views.AGENDA}
+                    views={[Views.AGENDA]}
                     eventPropGetter={eventPropGetter}
                     components={{
                         agenda: {
