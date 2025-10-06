@@ -207,9 +207,9 @@ export default function PhysiotherapistSchedulePage() {
                             },
                         }}
                         formats={{
-                            agendaHeaderFormat: ({ start, end }, culture, localizer) =>
+                            agendaHeaderFormat: ({ start }, culture, localizer) =>
                                 localizer 
-                                ? `${localizer.format(start, 'dd/MM/yyyy', culture)} – ${localizer.format(end, 'dd/MM/yyyy', culture)}`
+                                ? localizer.format(start, 'dd/MM/yyyy', culture)
                                 : '',
                         }}
                     />
