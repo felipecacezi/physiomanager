@@ -25,14 +25,15 @@ export type Appointment = {
 const appointments: Appointment[] = [];
 const getItem = <T>(arr: T[], index: number): T => arr[index % arr.length];
 
-const year = 2025;
-const month = 9; // October is 0-indexed in JavaScript Dates
+const today = new Date();
+const year = today.getFullYear();
+const month = today.getMonth();
 const daysInMonth = new Date(year, month + 1, 0).getDate();
 let appointmentId = 1;
 
 for (let day = 1; day <= daysInMonth; day++) {
     const dailySlots: { [key: string]: boolean } = {};
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 10; i++) { // Generate 10 appointments per day
         let startDateTime: Date;
         let slotKey: string;
         let physiotherapist;
