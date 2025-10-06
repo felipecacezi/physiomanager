@@ -1,5 +1,5 @@
 
-import { addHours, set, subDays, addDays } from 'date-fns';
+import { addHours, set, addDays } from 'date-fns';
 import { patients } from '../patients/data';
 import { physiotherapists } from '../physiotherapists/data';
 import { procedures } from '../procedures/data';
@@ -65,24 +65,12 @@ for (let dayOffset = -15; dayOffset <= 15; dayOffset++) {
         const procedure = getItem(procedures, procedureIndex);
         
         const endDateTime = addHours(startDateTime, 1);
-        const statusOptions: AppointmentStatus[] = ['scheduled', 'completed', 'canceled', 'waiting', 'missed', 'unconfirmed'];
-        let status = getItem(statusOptions, i);
+        let status: AppointmentStatus;
 
-        // Make today's appointments more realistic
-        if (dayOffset === 0) {
-            const currentHour = today.getHours();
-            if (startDateTime.getHours() < currentHour) {
-                status = i % 3 === 0 ? 'completed' : 'missed';
-            } else if (startDateTime.getHours() === currentHour) {
-                status = 'waiting';
-            }
-            else {
-                status = 'scheduled';
-            }
-        } else if (dayOffset < 0) {
-             status = i % 2 === 0 ? 'completed' : 'missed';
-        } else {
-             status = i % 2 === 0 ? 'scheduled' : 'unconfirmed';
+        if (dayOffset <= 0) { // For today and past days
+            status = i % 3 === 0 ? 'completed' : (i % 3 === 1 ? 'missed' : 'completed');
+        } else { // For future days
+            status = i % 2 === 0 ? 'scheduled' : 'unconfirmed';
         }
 
 
