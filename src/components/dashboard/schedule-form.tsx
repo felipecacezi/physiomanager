@@ -28,7 +28,7 @@ import { Calendar as CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
-import type { Appointment } from '@/app/dashboard/schedule/data';
+import type { Appointment, AppointmentStatus } from '@/app/dashboard/schedule/data';
 import type { Patient } from '@/app/dashboard/patients/data';
 import type { Physiotherapist } from '@/app/dashboard/physiotherapists/data';
 import type { Procedure } from '@/app/dashboard/procedures/data';
@@ -40,9 +40,19 @@ const formSchema = z.object({
   procedureId: z.string({ required_error: 'Selecione o procedimento.' }),
   date: z.date({ required_error: 'Selecione a data.' }),
   time: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, { message: 'Hora inválida.'}),
-  status: z.enum(['scheduled', 'completed', 'canceled']),
+  status: z.enum(['scheduled', 'completed', 'canceled', 'waiting', 'missed', 'unconfirmed']),
   notes: z.string().optional(),
 });
+
+const statusOptions: { value: AppointmentStatus, label: string }[] = [
+    { value: 'scheduled', label: 'Agendado' },
+    { value: 'waiting', label: 'Aguardando' },
+    { value: 'completed', label: 'Atendido' },
+    { value: 'missed', label: 'Faltou' },
+    { value: 'unconfirmed', label: 'Falta Conf.' },
+    { value: 'canceled', label: 'Cancelou' },
+];
+
 
 interface ScheduleFormProps {
   onSubmit: (data: Omit<Appointment, 'id'>) => void;
@@ -245,9 +255,11 @@ export function ScheduleForm({ onSubmit, appointment, patients, physiotherapists
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="scheduled">Agendado</SelectItem>
-                  <SelectItem value="completed">Realizado</SelectItem>
-                  <SelectItem value="canceled">Cancelado</SelectItem>
+                   {statusOptions.map(option => (
+                        <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                        </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
               <FormMessage />
@@ -272,3 +284,5 @@ export function ScheduleForm({ onSubmit, appointment, patients, physiotherapists
     </Form>
   );
 }
+
+    
