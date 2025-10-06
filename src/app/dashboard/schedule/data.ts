@@ -33,11 +33,12 @@ for (let dayOffset = -15; dayOffset <= 15; dayOffset++) {
     const date = addDays(today, dayOffset);
     const dailySlots: { [key: string]: boolean } = {};
 
-    // Generate up to 10 appointments per day
-    for (let i = 0; i < 10; i++) {
+    // Generate up to 20 appointments per day
+    for (let i = 0; i < 20; i++) {
         const physiotherapist = getItem(physiotherapists, i);
-        const hour = 8 + i; 
-        const minute = (i % 4) * 15;
+        // Distribute appointments between 8 AM and 5 PM
+        const hour = 8 + Math.floor(i / 2); 
+        const minute = (i % 2) * 30; // Appointments on the hour and half-hour
 
         const startDateTime = set(date, { hours: hour, minutes: minute, seconds: 0, milliseconds: 0 });
         
