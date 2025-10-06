@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import { Calendar, dateFnsLocalizer, EventProps, Views } from 'react-big-calendar';
-import { format, parse, startOfWeek, getDay, startOfDay, isSameDay } from 'date-fns';
+import { format, parse, startOfWeek, getDay, startOfDay } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import {
@@ -68,7 +68,7 @@ const statusMap: Record<AppointmentStatus, { text: string, variant: 'secondary' 
 };
 
 
-const CustomAgendaEvent = ({ event }: EventProps<CalendarEvent>) => {
+const CustomAgendaEvent = ({ event, isSelected }: EventProps<CalendarEvent>) => {
     const statusInfo = statusMap[event.status];
     return (
         <div className='flex items-center justify-between w-full gap-4'>
@@ -82,8 +82,8 @@ const CustomAgendaEvent = ({ event }: EventProps<CalendarEvent>) => {
                     {statusInfo.text}
                 </Badge>
             </div>
-            <div className="flex items-center gap-4 font-bold text-foreground">
-                <span className='text-sm font-normal w-12 text-right'>{event.commissionPercentage.toFixed(2)}%</span>
+            <div className={cn("flex items-center gap-4 font-bold", isSelected ? 'text-primary-foreground' : 'text-foreground')}>
+                <span className='text-sm font-normal w-12 text-right'>{event.commissionPercentage.toFixed(0)}%</span>
                 <span className='w-20 text-right'>{event.commissionValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
             </div>
         </div>
@@ -134,7 +134,7 @@ export default function PhysiotherapistSchedulePage() {
         const procedure = procedures.find(p => p.id === appt.procedureId);
         const procedurePrice = procedure?.price || 0;
         const commissionPercentage = loggedInPhysio.commission || 0;
-        const commissionValue = procedurePrice * (commissionPercentage / 100);
+        const commissionValue = appt.status === 'completed' ? procedurePrice * (commissionPercentage / 100) : 0;
 
         return {
             ...appt,
@@ -147,10 +147,6 @@ export default function PhysiotherapistSchedulePage() {
         }
     });
   }, [appointments, loggedInPhysio]);
-
-  const filteredEvents = React.useMemo(() => {
-      return events.filter(event => isSameDay(event.start, agendaDate));
-  }, [events, agendaDate]);
   
   const dayColorMap = React.useMemo(() => {
     const map = new Map<string, string>();
@@ -189,10 +185,10 @@ export default function PhysiotherapistSchedulePage() {
   };
 
   const dailyTotal = React.useMemo(() => {
-    return filteredEvents
+    return events
         .filter(event => event.status === 'completed')
         .reduce((total, event) => total + event.commissionValue, 0)
-  }, [filteredEvents]);
+  }, [events]);
 
   return (
       <>
@@ -208,7 +204,7 @@ export default function PhysiotherapistSchedulePage() {
                 <div style={{ height: '75vh' }} className="flex-1">
                     <Calendar<CalendarEvent>
                         localizer={localizer}
-                        events={filteredEvents}
+                        events={events}
                         startAccessor="start"
                         endAccessor="end"
                         messages={messages}
@@ -229,7 +225,7 @@ export default function PhysiotherapistSchedulePage() {
                         formats={{
                             agendaHeaderFormat: ({ start }, culture, localizer) =>
                                 localizer 
-                                ? localizer.format(start, 'dd/MM/yyyy', culture)
+                                ? localizer.format(start, 'PPP', culture)
                                 : '',
                         }}
                     />
