@@ -20,11 +20,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from '@/components/ui/textarea';
-import type { Appointment } from '@/app/dashboard/schedule/data';
+import type { Appointment, AppointmentStatus } from '@/app/dashboard/schedule/data';
 import React, { useEffect } from 'react';
 
 const formSchema = z.object({
-  status: z.enum(['scheduled', 'completed', 'canceled']),
+  status: z.enum(['scheduled', 'completed', 'canceled', 'waiting', 'missed', 'unconfirmed']),
   notes: z.string().optional(),
 });
 
@@ -74,7 +74,10 @@ export function PhysioScheduleForm({ onSubmit, appointment, children }: PhysioSc
                 </FormControl>
                 <SelectContent>
                   <SelectItem value="scheduled">Agendado</SelectItem>
-                  <SelectItem value="completed">Realizado</SelectItem>
+                  <SelectItem value="waiting">Aguardando</SelectItem>
+                  <SelectItem value="completed">Atendido</SelectItem>
+                  <SelectItem value="missed">Faltou</SelectItem>
+                  <SelectItem value="unconfirmed">Falta Conf.</SelectItem>
                   <SelectItem value="canceled">Cancelado</SelectItem>
                 </SelectContent>
               </Select>

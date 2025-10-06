@@ -12,8 +12,9 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
+  CardFooter,
 } from '@/components/ui/card';
-import { appointments as initialAppointments, type Appointment } from '../dashboard/schedule/data';
+import { appointments as initialAppointments, type Appointment, type AppointmentStatus } from '../dashboard/schedule/data';
 import { physiotherapists } from '../dashboard/physiotherapists/data';
 import { procedures } from '../dashboard/procedures/data';
 import { PhysioScheduleDialog } from '@/components/physiotherapist/physio-schedule-dialog';
@@ -54,31 +55,40 @@ type CalendarEvent = Appointment & {
     end: Date;
     procedurePrice: number;
     commissionValue: number;
+    commissionPercentage: number;
 }
 
-const getStatusVariant = (status: 'scheduled' | 'completed' | 'canceled'): 'secondary' | 'default' | 'destructive' => {
-    switch (status) {
-        case 'completed': return 'default';
-        case 'canceled': return 'destructive';
-        case 'scheduled': return 'secondary';
-    }
-}
+const statusMap: Record<AppointmentStatus, { text: string, variant: 'secondary' | 'default' | 'destructive' | 'outline' }> = {
+    scheduled: { text: 'Agendado', variant: 'secondary' },
+    completed: { text: 'Atendido', variant: 'default' },
+    canceled: { text: 'Cancelado', variant: 'destructive' },
+    missed: { text: 'Faltou', variant: 'destructive' },
+    waiting: { text: 'Aguardando', variant: 'outline' },
+    unconfirmed: { text: 'Falta Conf.', variant: 'outline' },
+};
 
-const CustomAgendaEvent = ({ event }: EventProps<CalendarEvent>) => (
-    <div className='flex items-center justify-between w-full gap-4'>
-        <div className="flex items-center gap-2">
-            <div 
-                className="w-3 h-3 rounded-full" 
-                style={{ backgroundColor: event.physiotherapistColor }}
-            />
-            <span>{event.patientName} ({event.procedureName})</span>
-            <Badge variant={getStatusVariant(event.status)} className="text-xs">
-                {event.status === 'completed' ? 'Realizado' : event.status === 'canceled' ? 'Cancelado' : 'Agendado'}
-            </Badge>
+
+const CustomAgendaEvent = ({ event }: EventProps<CalendarEvent>) => {
+    const statusInfo = statusMap[event.status];
+    return (
+        <div className='flex items-center justify-between w-full gap-4'>
+            <div className="flex items-center gap-2">
+                <div 
+                    className="w-3 h-3 rounded-full" 
+                    style={{ backgroundColor: event.physiotherapistColor }}
+                />
+                <span>{event.patientName} ({event.procedureName})</span>
+                <Badge variant={statusInfo.variant} className="text-xs">
+                    {statusInfo.text}
+                </Badge>
+            </div>
+            <div className="flex items-center gap-4 font-bold text-foreground">
+                <span className='text-sm font-normal w-12 text-right'>{event.commissionPercentage.toFixed(2)}%</span>
+                <span className='w-20 text-right'>{event.commissionValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+            </div>
         </div>
-        <span className='font-bold text-foreground'>{event.commissionValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
-    </div>
-  );
+      );
+}
 
 export default function PhysiotherapistSchedulePage() {
   // Mocking the logged-in physiotherapist
@@ -133,6 +143,7 @@ export default function PhysiotherapistSchedulePage() {
             end: new Date(appt.end),
             procedurePrice: procedurePrice,
             commissionValue: commissionValue,
+            commissionPercentage: commissionPercentage,
         }
     });
   }, [appointments, loggedInPhysio]);
@@ -177,6 +188,12 @@ export default function PhysiotherapistSchedulePage() {
     setAgendaDate(newDate);
   };
 
+  const dailyTotal = React.useMemo(() => {
+    return filteredEvents
+        .filter(event => event.status === 'completed')
+        .reduce((total, event) => total + event.commissionValue, 0)
+  }, [filteredEvents]);
+
   return (
       <>
         <main className="flex flex-1 flex-col p-4 md:p-8">
@@ -187,8 +204,8 @@ export default function PhysiotherapistSchedulePage() {
                     <CardDescription>Visualize seus agendamentos e comissões.</CardDescription>
                 </div>
             </CardHeader>
-            <CardContent>
-                <div style={{ height: '75vh' }}>
+            <CardContent className="flex flex-col flex-1">
+                <div style={{ height: '75vh' }} className="flex-1">
                     <Calendar<CalendarEvent>
                         localizer={localizer}
                         events={filteredEvents}
@@ -218,6 +235,12 @@ export default function PhysiotherapistSchedulePage() {
                     />
                 </div>
             </CardContent>
+            <CardFooter className='justify-end bg-muted/50 py-4 px-6'>
+                <div className="text-right">
+                    <p className="text-sm text-muted-foreground">Total Atendido (dia)</p>
+                    <p className="text-xl font-bold">{dailyTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
+                </div>
+            </CardFooter>
             </Card>
         </main>
         <PhysioScheduleDialog

@@ -5,6 +5,8 @@ import { physiotherapists } from '../physiotherapists/data';
 import { procedures } from '../procedures/data';
 
 
+export type AppointmentStatus = 'scheduled' | 'completed' | 'canceled' | 'waiting' | 'missed' | 'unconfirmed';
+
 export type Appointment = {
   id: string;
   patientId: string;
@@ -16,7 +18,7 @@ export type Appointment = {
   procedureName: string;
   start: string;
   end: string;
-  status: 'scheduled' | 'completed' | 'canceled';
+  status: AppointmentStatus;
   notes?: string;
 };
 
@@ -62,7 +64,7 @@ for (let day = 1; day <= daysInMonth; day++) {
         const procedure = getItem(procedures, procedureIndex);
         
         const endDateTime = addHours(startDateTime, 1);
-        const statusOptions: Array<'scheduled' | 'completed' | 'canceled'> = ['scheduled', 'completed', 'canceled'];
+        const statusOptions: AppointmentStatus[] = ['scheduled', 'completed', 'canceled', 'waiting', 'missed', 'unconfirmed'];
         const status = getItem(statusOptions, i);
 
         appointments.push({
