@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import { Calendar, dateFnsLocalizer, EventProps, Views } from 'react-big-calendar';
-import { format, parse, startOfWeek, getDay, startOfDay } from 'date-fns';
+import { format, parse, startOfWeek, getDay, startOfDay, isSameDay } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import {
@@ -117,7 +117,6 @@ export default function PhysiotherapistSchedulePage() {
     setSelectedAppointment(null);
   };
 
-
   const events: CalendarEvent[] = React.useMemo(() => {
     if (!loggedInPhysio) return [];
 
@@ -137,6 +136,10 @@ export default function PhysiotherapistSchedulePage() {
         }
     });
   }, [appointments, loggedInPhysio]);
+
+  const filteredEvents = React.useMemo(() => {
+      return events.filter(event => isSameDay(event.start, agendaDate));
+  }, [events, agendaDate]);
   
   const dayColorMap = React.useMemo(() => {
     const map = new Map<string, string>();
@@ -188,7 +191,7 @@ export default function PhysiotherapistSchedulePage() {
                 <div style={{ height: '75vh' }}>
                     <Calendar<CalendarEvent>
                         localizer={localizer}
-                        events={events}
+                        events={filteredEvents}
                         startAccessor="start"
                         endAccessor="end"
                         messages={messages}
