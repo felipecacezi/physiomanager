@@ -75,7 +75,7 @@ export function PhysioScheduleForm({ onSubmit, appointment, children }: PhysioSc
                 <SelectContent>
                   <SelectItem value="scheduled">Agendado</SelectItem>
                   <SelectItem value="completed">Realizado</SelectItem>
-                  <SelectItem value="canceled">Cancelado</nonexistent>
+                  <SelectItem value="canceled">Cancelado</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />
