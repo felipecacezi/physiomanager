@@ -126,3 +126,10 @@
 .rbc-agenda-table tr {
     cursor: pointer;
 }
+
+.rbc-agenda-table tr.rbc-agenda-date-cell + tr:nth-of-type(odd) td {
+  background-color: hsl(var(--card));
+}
+.rbc-agenda-table tr.rbc-agenda-date-cell + tr:nth-of-type(even) td {
+  background-color: hsl(var(--muted));
+}
