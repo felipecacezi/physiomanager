@@ -62,7 +62,7 @@ const CustomAgendaEvent = ({ event }: EventProps<CalendarEvent>) => (
             />
             <span>{event.patientName} ({event.procedureName})</span>
         </div>
-        <span className='font-bold text-primary'>{event.commissionValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+        <span className='font-bold text-foreground'>{event.commissionValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
     </div>
   );
 
@@ -115,7 +115,7 @@ export default function PhysiotherapistSchedulePage() {
       return {
         style: {
           backgroundColor: isSelected ? 'hsl(var(--primary))' : backgroundColor,
-          color: 'hsl(var(--foreground))',
+          color: isSelected ? 'hsl(var(--primary-foreground))' : 'hsl(var(--foreground))',
           borderColor: 'hsl(var(--border))',
           padding: '5px 10px',
         },
