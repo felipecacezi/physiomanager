@@ -104,16 +104,7 @@ export default function PhysiotherapistSchedulePage() {
   const [selectedAppointment, setSelectedAppointment] = React.useState<Appointment | null>(null);
   const { toast } = useToast();
   
-  const getFirstAppointmentDate = () => {
-    const physioAppointments = initialAppointments.filter(a => a.physiotherapistId === loggedInPhysioId);
-    if (physioAppointments.length > 0) {
-      const sortedAppointments = [...physioAppointments].sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
-      return new Date(sortedAppointments[0].start);
-    }
-    return new Date();
-  };
-
-  const [agendaDate, setAgendaDate] = React.useState(getFirstAppointmentDate());
+  const [agendaDate, setAgendaDate] = React.useState(new Date());
 
   const handleSelectEvent = (event: CalendarEvent) => {
     const appointment = appointments.find(a => a.id === event.id);
@@ -239,10 +230,10 @@ export default function PhysiotherapistSchedulePage() {
                             },
                         }}
                         formats={{
-                            agendaHeaderFormat: ({ start }, culture, localizer) =>
-                                localizer 
-                                ? localizer.format(start, 'PPP', culture)
-                                : '',
+                             agendaHeaderFormat: ({ start, end }, culture, localizer) => {
+                                if (!localizer) return '';
+                                return localizer.format(start, 'PPP', culture);
+                              },
                         }}
                     />
                 </div>
