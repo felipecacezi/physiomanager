@@ -38,7 +38,7 @@ export function PhysioScheduleDialog({
         <DialogHeader>
           <DialogTitle>Atualizar Status do Agendamento</DialogTitle>
           <DialogDescription>
-            Marque o atendimento como realizado ou cancelado.
+            Selecione um novo status para o atendimento.
           </DialogDescription>
         </DialogHeader>
         <PhysioScheduleForm 

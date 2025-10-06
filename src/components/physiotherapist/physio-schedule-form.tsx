@@ -19,13 +19,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Textarea } from '@/components/ui/textarea';
 import type { Appointment, AppointmentStatus } from '@/app/dashboard/schedule/data';
 import React, { useEffect } from 'react';
 
 const formSchema = z.object({
   status: z.enum(['scheduled', 'completed', 'canceled', 'waiting', 'missed', 'unconfirmed']),
-  notes: z.string().optional(),
 });
 
 interface PhysioScheduleFormProps {
@@ -33,6 +31,16 @@ interface PhysioScheduleFormProps {
   appointment: Appointment | null;
   children: React.ReactNode;
 }
+
+const statusOptions: { value: AppointmentStatus, label: string }[] = [
+    { value: 'scheduled', label: 'Agendado' },
+    { value: 'waiting', label: 'Aguardando' },
+    { value: 'completed', label: 'Atendido' },
+    { value: 'missed', label: 'Faltou' },
+    { value: 'unconfirmed', label: 'Falta Conf.' },
+    { value: 'canceled', label: 'Cancelou' },
+];
+
 
 export function PhysioScheduleForm({ onSubmit, appointment, children }: PhysioScheduleFormProps) {
   const form = useForm<z.infer<typeof formSchema>>({
@@ -43,7 +51,6 @@ export function PhysioScheduleForm({ onSubmit, appointment, children }: PhysioSc
     if (appointment) {
       form.reset({
         status: appointment.status,
-        notes: appointment.notes || '',
       });
     }
   }, [appointment, form]);
@@ -73,27 +80,11 @@ export function PhysioScheduleForm({ onSubmit, appointment, children }: PhysioSc
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="scheduled">Agendado</SelectItem>
-                  <SelectItem value="waiting">Aguardando</SelectItem>
-                  <SelectItem value="completed">Atendido</SelectItem>
-                  <SelectItem value="missed">Faltou</SelectItem>
-                  <SelectItem value="unconfirmed">Falta Conf.</SelectItem>
-                  <SelectItem value="canceled">Cancelado</SelectItem>
+                  {statusOptions.map(opt => (
+                    <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="notes"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Observações (Opcional)</FormLabel>
-              <FormControl>
-                <Textarea placeholder="Adicione observações sobre o atendimento..." {...field} />
-              </FormControl>
               <FormMessage />
             </FormItem>
           )}

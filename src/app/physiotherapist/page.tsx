@@ -2,10 +2,6 @@
 'use client';
 
 import * as React from 'react';
-import { Calendar, dateFnsLocalizer, EventProps, Views } from 'react-big-calendar';
-import { format, parse, startOfWeek, getDay, startOfDay } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
-import 'react-big-calendar/lib/css/react-big-calendar.css';
 import {
   Card,
   CardContent,
@@ -14,244 +10,193 @@ import {
   CardDescription,
   CardFooter,
 } from '@/components/ui/card';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+    TableFooter,
+} from "@/components/ui/table";
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { addDays, subDays, format, startOfDay } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+
 import { appointments as initialAppointments, type Appointment, type AppointmentStatus } from '../dashboard/schedule/data';
 import { physiotherapists } from '../dashboard/physiotherapists/data';
 import { procedures } from '../dashboard/procedures/data';
-import { PhysioScheduleDialog } from '@/components/physiotherapist/physio-schedule-dialog';
 import { useToast } from '@/hooks/use-toast';
-import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
-const locales = {
-  'pt-BR': ptBR,
+const statusMap: Record<AppointmentStatus, { text: string; colorClass: string }> = {
+    scheduled: { text: 'Agendado', colorClass: 'bg-green-100 dark:bg-green-900/30' },
+    completed: { text: 'Atendido', colorClass: 'bg-blue-100 dark:bg-blue-900/30' },
+    canceled: { text: 'Cancelou', colorClass: 'bg-gray-100 dark:bg-gray-900/30' },
+    missed: { text: 'Faltou', colorClass: 'bg-red-100 dark:bg-red-900/30' },
+    waiting: { text: 'Aguardando', colorClass: 'bg-yellow-100 dark:bg-yellow-900/30' },
+    unconfirmed: { text: 'Falta Conf.', colorClass: 'bg-orange-100 dark:bg-orange-900/30' },
 };
 
-const localizer = dateFnsLocalizer({
-  format,
-  parse,
-  startOfWeek,
-  getDay,
-  locales,
-});
+const statusOptions: { value: AppointmentStatus, label: string }[] = [
+    { value: 'scheduled', label: 'Agendado' },
+    { value: 'waiting', label: 'Aguardando' },
+    { value: 'completed', label: 'Atendido' },
+    { value: 'missed', label: 'Faltou' },
+    { value: 'unconfirmed', label: 'Falta Conf.' },
+    { value: 'canceled', label: 'Cancelou' },
+];
 
-const messages = {
-  allDay: 'Dia Inteiro',
-  previous: '<',
-  next: '>',
-  today: 'Hoje',
-  month: 'Mês',
-  week: 'Semana',
-  day: 'Dia',
-  agenda: 'Agenda',
-  date: 'Data',
-  time: 'Hora',
-  event: 'Evento',
-  noEventsInRange: 'Não há eventos neste período.',
-  showMore: (total: number) => `+ Ver mais (${total})`,
-};
-
-type CalendarEvent = Appointment & {
-    title: string;
-    start: Date;
-    end: Date;
-    procedurePrice: number;
-    commissionValue: number;
-    commissionPercentage: number;
-}
-
-const statusMap: Record<AppointmentStatus, { text: string, variant: 'secondary' | 'default' | 'destructive' | 'outline' }> = {
-    scheduled: { text: 'Agendado', variant: 'secondary' },
-    completed: { text: 'Atendido', variant: 'default' },
-    canceled: { text: 'Cancelado', variant: 'destructive' },
-    missed: { text: 'Faltou', variant: 'destructive' },
-    waiting: { text: 'Aguardando', variant: 'outline' },
-    unconfirmed: { text: 'Falta Conf.', variant: 'outline' },
-};
-
-
-const CustomAgendaEvent = ({ event, isSelected }: EventProps<CalendarEvent>) => {
-    const statusInfo = statusMap[event.status];
-    return (
-        <div className='flex items-center justify-between w-full gap-4'>
-            <div className="flex items-center gap-2">
-                <div 
-                    className="w-3 h-3 rounded-full" 
-                    style={{ backgroundColor: event.physiotherapistColor }}
-                />
-                <span>{event.patientName} ({event.procedureName})</span>
-                <Badge variant={statusInfo.variant} className="text-xs">
-                    {statusInfo.text}
-                </Badge>
-            </div>
-            <div className={cn("flex items-center gap-4 font-bold", isSelected ? 'text-primary-foreground' : 'text-foreground')}>
-                <span className='text-sm font-normal w-12 text-right'>{event.commissionPercentage.toFixed(0)}%</span>
-                <span className='w-20 text-right'>{event.commissionValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
-            </div>
-        </div>
-      );
-}
-
-export default function PhysiotherapistSchedulePage() {
+export default function PhysiotherapistAgendaPage() {
+  const { toast } = useToast();
   // Mocking the logged-in physiotherapist
   const loggedInPhysioId = '1'; 
   const loggedInPhysio = physiotherapists.find(p => p.id === loggedInPhysioId);
 
-  const [appointments, setAppointments] = React.useState<Appointment[]>(
+  const [allAppointments, setAllAppointments] = React.useState<Appointment[]>(
     initialAppointments.filter(a => a.physiotherapistId === loggedInPhysioId)
   );
-
-  const [isModalOpen, setIsModalOpen] = React.useState(false);
-  const [selectedAppointment, setSelectedAppointment] = React.useState<Appointment | null>(null);
-  const { toast } = useToast();
   
-  const [agendaDate, setAgendaDate] = React.useState(new Date());
+  const [currentDate, setCurrentDate] = React.useState(startOfDay(new Date()));
 
-  const handleSelectEvent = (event: CalendarEvent) => {
-    const appointment = appointments.find(a => a.id === event.id);
-    if(appointment) {
-        setSelectedAppointment(appointment);
-        setIsModalOpen(true);
-    }
-  };
-
-  const handleSaveAppointment = (data: Partial<Omit<Appointment, 'id'>>) => {
-    if (selectedAppointment) {
-      const updatedList = appointments.map((appt) =>
-        appt.id === selectedAppointment.id ? { ...appt, ...data } : appt
-      );
-      setAppointments(updatedList);
-      toast({
-        title: 'Agendamento Atualizado',
-        description: `O status do agendamento foi atualizado.`,
-      });
-    }
-    setIsModalOpen(false);
-    setSelectedAppointment(null);
-  };
-
-  const events: CalendarEvent[] = React.useMemo(() => {
-    if (!loggedInPhysio) return [];
-
-    return appointments.map(appt => {
-        const procedure = procedures.find(p => p.id === appt.procedureId);
-        const procedurePrice = procedure?.price || 0;
-        const commissionPercentage = loggedInPhysio.commission || 0;
-        const commissionValue = appt.status === 'completed' ? procedurePrice * (commissionPercentage / 100) : 0;
-
-        return {
-            ...appt,
-            title: `${appt.patientName} - ${appt.procedureName}`,
-            start: new Date(appt.start),
-            end: new Date(appt.end),
-            procedurePrice: procedurePrice,
-            commissionValue: commissionValue,
-            commissionPercentage: commissionPercentage,
-        }
+  const handleStatusChange = (appointmentId: string, newStatus: AppointmentStatus) => {
+    setAllAppointments(prev =>
+      prev.map(appt => (appt.id === appointmentId ? { ...appt, status: newStatus } : appt))
+    );
+    toast({
+        title: 'Status Atualizado',
+        description: 'O status do agendamento foi alterado.',
     });
-  }, [appointments, loggedInPhysio]);
-  
-  const dayColorMap = React.useMemo(() => {
-    const map = new Map<string, string>();
-    if (!events.length) return map;
-
-    const sortedEvents = [...events].sort((a,b) => a.start.getTime() - b.start.getTime());
-
-    const uniqueDays = Array.from(new Set(sortedEvents.map(event => startOfDay(event.start).toISOString())));
-    
-    const colors = ['hsl(var(--card))', 'hsl(var(--muted))'];
-    uniqueDays.forEach((day, index) => {
-      map.set(day, colors[index % 2]);
-    });
-    return map;
-  }, [events]);
-
-  const eventPropGetter = React.useCallback(
-    (event: CalendarEvent, start: Date, end: Date, isSelected: boolean) => {
-      const dayKey = startOfDay(start).toISOString();
-      const backgroundColor = dayColorMap.get(dayKey) || 'transparent';
-
-      return {
-        style: {
-          backgroundColor: isSelected ? 'hsl(var(--primary))' : backgroundColor,
-          color: isSelected ? 'hsl(var(--primary-foreground))' : 'hsl(var(--foreground))',
-          borderColor: 'hsl(var(--border))',
-          padding: '5px 10px',
-        },
-      };
-    },
-    [dayColorMap]
-  );
-  
-  const handleNavigate = (newDate: Date) => {
-    setAgendaDate(newDate);
   };
+
+  const dailyAppointments = React.useMemo(() => {
+    return allAppointments
+      .filter(appt => startOfDay(new Date(appt.start)).getTime() === currentDate.getTime())
+      .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+  }, [allAppointments, currentDate]);
 
   const dailyTotal = React.useMemo(() => {
-    return appointments
-        .filter(event => event.status === 'completed' && startOfDay(new Date(event.start)).getTime() === startOfDay(agendaDate).getTime())
+    if (!loggedInPhysio) return 0;
+    return dailyAppointments
+        .filter(event => event.status === 'completed')
         .reduce((total, event) => {
             const procedure = procedures.find(p => p.id === event.procedureId);
             const procedurePrice = procedure?.price || 0;
-            const commissionValue = procedurePrice * ((loggedInPhysio?.commission || 0) / 100);
+            const commissionValue = procedurePrice * ((loggedInPhysio.commission || 0) / 100);
             return total + commissionValue;
         }, 0)
-  }, [appointments, agendaDate, loggedInPhysio]);
+  }, [dailyAppointments, loggedInPhysio]);
+
+  const getCommission = (appointment: Appointment) => {
+    if (!loggedInPhysio || appointment.status !== 'completed') {
+        return { percentage: 0, value: 0 };
+    }
+    const procedure = procedures.find(p => p.id === appointment.procedureId);
+    const price = procedure?.price || 0;
+    const percentage = loggedInPhysio.commission || 0;
+    const value = price * (percentage / 100);
+    return { percentage, value };
+  }
 
   return (
-      <>
-        <main className="flex flex-1 flex-col p-4 md:p-8">
-            <Card className="flex flex-1 flex-col">
-            <CardHeader>
-                <div>
-                    <CardTitle>Minha Agenda</CardTitle>
-                    <CardDescription>Visualize seus agendamentos e comissões.</CardDescription>
-                </div>
-            </CardHeader>
-            <CardContent className="flex flex-col flex-1">
-                <div style={{ height: '75vh' }} className="flex-1">
-                    <Calendar<CalendarEvent>
-                        localizer={localizer}
-                        events={events}
-                        startAccessor="start"
-                        endAccessor="end"
-                        messages={messages}
-                        culture="pt-BR"
-                        defaultView={Views.AGENDA}
-                        views={[Views.AGENDA]}
-                        date={agendaDate}
-                        onNavigate={handleNavigate}
-                        length={1}
-                        eventPropGetter={eventPropGetter}
-                        onSelectEvent={handleSelectEvent}
-                        selectable
-                        components={{
-                            agenda: {
-                                event: CustomAgendaEvent,
-                            },
-                        }}
-                        formats={{
-                             agendaHeaderFormat: ({ start, end }, culture, localizer) => {
-                                if (!localizer) return '';
-                                return localizer.format(start, 'PPP', culture);
-                              },
-                        }}
-                    />
-                </div>
-            </CardContent>
-            <CardFooter className='justify-end bg-muted/50 py-4 px-6'>
-                <div className="text-right">
-                    <p className="text-sm text-muted-foreground">Total Atendido (dia)</p>
-                    <p className="text-xl font-bold">{dailyTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
-                </div>
-            </CardFooter>
-            </Card>
-        </main>
-        <PhysioScheduleDialog
-            isOpen={isModalOpen}
-            onOpenChange={setIsModalOpen}
-            appointment={selectedAppointment}
-            onSave={handleSaveAppointment}
-        />
-      </>
+    <main className="flex flex-1 flex-col p-4 md:p-8">
+      <Card className="flex flex-1 flex-col">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Agenda do Dia</CardTitle>
+              <CardDescription>Visualize e gerencie seus atendimentos diários.</CardDescription>
+            </div>
+            <div className="flex items-center gap-2">
+                <Button variant="ghost" size="icon" onClick={() => setCurrentDate(subDays(currentDate, 1))}>
+                    <ChevronLeft className="h-5 w-5" />
+                </Button>
+                <span className="font-semibold text-lg w-40 text-center">
+                    {format(currentDate, "dd/MM/yyyy")}
+                </span>
+                <Button variant="ghost" size="icon" onClick={() => setCurrentDate(addDays(currentDate, 1))}>
+                    <ChevronRight className="h-5 w-5" />
+                </Button>
+                <Button variant="outline" onClick={() => setCurrentDate(startOfDay(new Date()))}>
+                    Hoje
+                </Button>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="flex flex-col flex-1 p-0">
+          <div className="flex-1 overflow-y-auto">
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead className="w-[80px]">Horário</TableHead>
+                    <TableHead>Paciente</TableHead>
+                    <TableHead>Tratamento</TableHead>
+                    <TableHead className="w-[180px]">Status</TableHead>
+                    <TableHead className="w-[60px] text-right">%</TableHead>
+                    <TableHead className="w-[100px] text-right">R$</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {dailyAppointments.length > 0 ? (
+                        dailyAppointments.map(appt => {
+                            const commission = getCommission(appt);
+                            return (
+                                <TableRow key={appt.id} className={cn(statusMap[appt.status].colorClass)}>
+                                    <TableCell className="font-medium">
+                                        {format(new Date(appt.start), "HH:mm")}
+                                    </TableCell>
+                                    <TableCell>{appt.patientName}</TableCell>
+                                    <TableCell>{appt.procedureName}</TableCell>
+                                    <TableCell>
+                                        <Select
+                                            value={appt.status}
+                                            onValueChange={(newStatus: AppointmentStatus) => handleStatusChange(appt.id, newStatus)}
+                                        >
+                                            <SelectTrigger className="bg-white dark:bg-card">
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {statusOptions.map(option => (
+                                                    <SelectItem key={option.value} value={option.value}>
+                                                        {option.label}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                        {commission.value > 0 ? `${commission.percentage.toFixed(0)}%` : '-'}
+                                    </TableCell>
+                                    <TableCell className="text-right font-medium">
+                                        {commission.value > 0 ? commission.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '-'}
+                                    </TableCell>
+                                </TableRow>
+                            )
+                        })
+                    ) : (
+                        <TableRow>
+                            <TableCell colSpan={6} className="text-center h-24">
+                                Nenhum atendimento para esta data.
+                            </TableCell>
+                        </TableRow>
+                    )}
+                </TableBody>
+                 {dailyAppointments.length > 0 && (
+                     <TableFooter>
+                        <TableRow>
+                            <TableCell colSpan={5} className="font-bold text-right">TOTAL (Atendidos)</TableCell>
+                            <TableCell className="font-bold text-right text-lg">
+                                {dailyTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                            </TableCell>
+                        </TableRow>
+                    </TableFooter>
+                 )}
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+    </main>
   );
 }

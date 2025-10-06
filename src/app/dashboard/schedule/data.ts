@@ -1,5 +1,5 @@
 
-import { addHours, set, addDays } from 'date-fns';
+import { addHours, set, addDays, subDays } from 'date-fns';
 import { patients } from '../patients/data';
 import { physiotherapists } from '../physiotherapists/data';
 import { procedures } from '../procedures/data';
@@ -28,51 +28,43 @@ const getItem = <T>(arr: T[], index: number): T => arr[index % arr.length];
 const today = new Date();
 let appointmentId = 1;
 
-// Generate appointments for the current month, from 15 days ago to 15 days ahead
+// Generate appointments from 15 days ago to 15 days ahead
 for (let dayOffset = -15; dayOffset <= 15; dayOffset++) {
     const date = addDays(today, dayOffset);
     const dailySlots: { [key: string]: boolean } = {};
 
     // Generate up to 10 appointments per day
     for (let i = 0; i < 10; i++) {
-        let startDateTime: Date;
-        let slotKey: string;
-        let physiotherapist;
-        let retries = 50; 
+        const physiotherapist = getItem(physiotherapists, i);
+        const hour = 8 + i; 
+        const minute = (i % 4) * 15;
 
-        let physioIndex = (Math.abs(dayOffset) + i) % physiotherapists.length;
-
-        do {
-            physiotherapist = getItem(physiotherapists, physioIndex);
-            const hour = 8 + (i % 10); 
-            const minute = (i % 2) * 30;
-
-            startDateTime = set(date, { hours: hour, minutes: minute, seconds: 0, milliseconds: 0});
-            
-            slotKey = `${startDateTime.toISOString()}-${physiotherapist.id}`;
-            physioIndex = (physioIndex + 1) % physiotherapists.length;
-            retries--;
-        } while (dailySlots[slotKey] && retries > 0);
-
-        if (retries <= 0) continue;
+        const startDateTime = set(date, { hours: hour, minutes: minute, seconds: 0, milliseconds: 0 });
+        
+        const slotKey = `${startDateTime.toISOString()}-${physiotherapist.id}`;
+        if (dailySlots[slotKey]) continue; // Skip if slot is taken for this physio
 
         dailySlots[slotKey] = true;
 
-        const patientIndex = (Math.abs(dayOffset) * 10 + i) % patients.length;
-        const patient = getItem(patients, patientIndex);
-        
-        const procedureIndex = (Math.abs(dayOffset) * 10 + i) % procedures.length;
-        const procedure = getItem(procedures, procedureIndex);
+        const patient = getItem(patients, appointmentId);
+        const procedure = getItem(procedures, appointmentId);
         
         const endDateTime = addHours(startDateTime, 1);
+        
         let status: AppointmentStatus;
-
-        if (dayOffset <= 0) { // For today and past days
-            status = i % 3 === 0 ? 'completed' : (i % 3 === 1 ? 'missed' : 'completed');
-        } else { // For future days
-            status = i % 2 === 0 ? 'scheduled' : 'unconfirmed';
+        if (dayOffset < 0) {
+             // Past days
+            const pastStatusCycle: AppointmentStatus[] = ['completed', 'missed', 'completed', 'canceled'];
+            status = pastStatusCycle[i % pastStatusCycle.length];
+        } else if (dayOffset === 0) {
+            // Today
+             const todayStatusCycle: AppointmentStatus[] = ['waiting', 'scheduled', 'unconfirmed', 'scheduled', 'waiting', 'completed', 'missed', 'scheduled', 'unconfirmed', 'scheduled'];
+             status = todayStatusCycle[i % todayStatusCycle.length];
+        } else {
+            // Future days
+            const futureStatusCycle: AppointmentStatus[] = ['scheduled', 'unconfirmed', 'scheduled', 'scheduled'];
+            status = futureStatusCycle[i % futureStatusCycle.length];
         }
-
 
         appointments.push({
             id: (appointmentId++).toString(),
