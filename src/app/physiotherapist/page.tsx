@@ -20,6 +20,7 @@ import { procedures } from '../dashboard/procedures/data';
 import { PhysioScheduleDialog } from '@/components/physiotherapist/physio-schedule-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 const locales = {
   'pt-BR': ptBR,
@@ -185,10 +186,15 @@ export default function PhysiotherapistSchedulePage() {
   };
 
   const dailyTotal = React.useMemo(() => {
-    return events
-        .filter(event => event.status === 'completed')
-        .reduce((total, event) => total + event.commissionValue, 0)
-  }, [events]);
+    return appointments
+        .filter(event => event.status === 'completed' && startOfDay(new Date(event.start)).getTime() === startOfDay(agendaDate).getTime())
+        .reduce((total, event) => {
+            const procedure = procedures.find(p => p.id === event.procedureId);
+            const procedurePrice = procedure?.price || 0;
+            const commissionValue = procedurePrice * ((loggedInPhysio?.commission || 0) / 100);
+            return total + commissionValue;
+        }, 0)
+  }, [appointments, agendaDate, loggedInPhysio]);
 
   return (
       <>
